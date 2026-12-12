@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050912">
+<title>AIPECT HUD — OTP Verification</title>
+<meta name="description" content="AIPECT HUD Command Center — Two-Factor Authentication">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050912; --panel:#0a1222; --ink:#e6f1ff; --mute:#8ca4c4; --line:#1a2b48;
+  --c:#00f0ff; --g:#10b981; --a:#f59e0b; --r:#f43f5e; --m:#0ea5b7; --pk:#7ff6ff; --dt:#0c2a3d;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)
+}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f0f5fa;--panel:#ffffff;--ink:#0b1d2e;--mute:#546e85;--line:#cbdbe8;--c:#08818d;--g:#13744d;--a:#8f6200;--r:#b0303f;--m:#0a7f8f;--pk:#0a6573;--dt:#d4e8f0}}
+*,*:before,*:after{box-sizing:inherit}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 "Inter",system-ui,sans-serif;overflow-x:hidden;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+a{color:var(--c);text-decoration:none}a:hover{text-decoration:underline}
+.btn{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--line);padding:10px 16px;cursor:pointer;border-radius:8px;transition:border-color .15s,background .15s,color .15s}
+.btn:hover,.btn:focus-visible{border-color:var(--c)}
+.btn.primary{background:var(--c);color:var(--bg);border-color:var(--c)}
+.btn.primary:hover{background:#00d4e0;border-color:#00d4e0}
+.btn.ghost{color:var(--mute)} .btn.ghost:hover{color:var(--ink);border-color:var(--mute)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.panel{position:relative;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 92%,transparent);border-radius:16px;padding:32px;max-width:440px;width:100%;box-shadow:0 0 60px rgba(0,240,255,0.06)}
+.panel:before,.panel:after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--c)}
+.panel:before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+.panel:after{right:-1px;bottom:-1px;border-left:0;border-top:0}
+.brand{font-size:18px;font-weight:700;letter-spacing:.12em;text-align:center;margin-bottom:8px}
+.brand span{color:var(--c);font-weight:500;letter-spacing:.04em;margin-left:6px}
+.subtitle{text-align:center;color:var(--mute);font-size:13px;margin-bottom:28px}
+.status-row{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:20px;font-size:12px;color:var(--mute)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 9px var(--c);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.step-indicator{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:28px}
+.step{display:flex;flex-direction:column;align-items:center;gap:4px;opacity:.35;transition:opacity .3s}
+.step.active{opacity:1}
+.step-circle{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:transparent;display:flex;align-items:center;justify-content:center;font:600 14px/1 "IBM Plex Mono",monospace;color:var(--mute);transition:border-color .3s,background .3s,color .3s}
+.step.active .step-circle{border-color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);box-shadow:0 0 16px rgba(0,240,255,0.3)}
+.step.complete .step-circle{background:var(--g);border-color:var(--g);color:var(--bg)}
+.step-label{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.step.active .step-label{color:var(--c)}
+.step-connector{width:40px;height:2px;background:var(--line);margin-top:15px}
+.step-connector.complete{background:var(--g)}
+.otp-title{text-align:center;margin-bottom:8px;font-size:16px;font-weight:600}
+.otp-subtitle{text-align:center;color:var(--mute);font-size:13px;margin-bottom:24px}
+.otp-inputs{display:flex;gap:10px;justify-content:center;margin-bottom:24px}
+.otp-input{width:48px;height:56px;text-align:center;font:"IBM Plex Mono",monospace;font-size:22px;font-weight:600;color:var(--ink);background:color-mix(in srgb,var(--bg) 40%,var(--panel));border:2px solid var(--line);border-radius:12px;outline:none;transition:border-color .15s,box-shadow .15s,background .15s}
+.otp-input:focus{border-color:var(--c);box-shadow:0 0 0 3px rgba(0,240,255,0.2);background:var(--panel)}
+.otp-input.filled{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--panel))}
+.otp-input.error{border-color:var(--r);box-shadow:0 0 0 3px rgba(244,63,94,0.2)}
+.timer-row{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:20px;font-size:13px;color:var(--mute)}
+.timer{font:"IBM Plex Mono",monospace;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--panel));border:1px solid var(--c);padding:6px 12px;border-radius:8px;min-width:80px;text-align:center}
+.resend-btn{background:none;border:0;color:var(--mute);font:inherit;font-size:13px;cursor:pointer;padding:4px 8px;transition:color .15s}
+.resend-btn:hover:not(:disabled){color:var(--c);text-decoration:underline}
+.resend-btn:disabled{opacity:.5;cursor:not-allowed}
+.verify-btn{width:100%;margin-top:8px}
+.msg{min-height:20px;font-size:13px;margin-bottom:12px;text-align:center}
+.msg.error{color:var(--r)}
+.msg.success{color:var(--g)}
+.msg.info{color:var(--c)}
+.back-link{display:block;text-align:center;margin-top:20px;font-size:13px;color:var(--mute)}
+.back-link:hover{color:var(--c)}
+.demo-note{font-size:11px;color:var(--mute);text-align:center;margin-top:16px;padding-top:16px;border-top:1px dashed var(--line)}
+.demo-note strong{color:var(--ink)}
+.footer{text-align:center;margin-top:24px;font-size:12px;color:var(--mute)}
+.footer a{margin-left:8px}
+@media (max-width:480px){.panel{padding:24px 20px}.otp-input{width:40px;height:48px;font-size:18px}}
+</style>
+</head>
+<body>
+<div class="panel" role="main">
+  <div class="brand">AIPECT<span>HUD</span></div>
+  <p class="subtitle">Two-Factor Authentication Required</p>
+
+  <div class="status-row" aria-label="System status">
+    <span class="dot" aria-hidden="true"></span>
+    <span>SECURE CONNECTION ESTABLISHED</span>
+    <span class="mono" id="sysTime"></span>
+  </div>
+
+  <div class="step-indicator" aria-label="Authentication progress">
+    <div class="step complete" id="step1">
+      <div class="step-circle">1</div>
+      <span class="step-label">Credentials</span>
+    </div>
+    <div class="step-connector complete" id="conn1"></div>
+    <div class="step active" id="step2">
+      <div class="step-circle">2</div>
+      <span class="step-label">OTP Verify</span>
+    </div>
+    <div class="step-connector" id="conn2"></div>
+    <div class="step" id="step3">
+      <div class="step-circle">3</div>
+      <span class="step-label">Access</span>
+    </div>
+  </div>
+
+  <h1 class="otp-title">Enter Verification Code</h1>
+  <p class="otp-subtitle">A 6-digit code has been sent to <strong class="mono" id="targetEmail"></strong></p>
+
+  <form id="otpForm" novalidate>
+    <div class="otp-inputs" role="group" aria-label="6-digit verification code">
+      <input type="text" class="otp-input mono" maxlength="1" inputmode="numeric" autocomplete="one-time-code" aria-label="Digit 1" required>
+      <input type="text" class="otp-input mono" maxlength="1" inputmode="numeric" autocomplete="one-time-code" aria-label="Digit 2" required>
+      <input type="text" class="otp-input mono" maxlength="1" inputmode="numeric" autocomplete="one-time-code" aria-label="Digit 3" required>
+      <input type="text" class="otp-input mono" maxlength="1" inputmode="numeric" autocomplete="one-time-code" aria-label="Digit 4" required>
+      <input type="text" class="otp-input mono" maxlength="1" inputmode="numeric" autocomplete="one-time-code" aria-label="Digit 5" required>
+      <input type="text" class="otp-input mono" maxlength="1" inputmode="numeric" autocomplete="one-time-code" aria-label="Digit 6" required>
+    </div>
+
+    <div class="timer-row">
+      <span>Code expires in</span>
+      <span class="timer mono" id="timer">02:00</span>
+      <button type="button" class="resend-btn" id="resendBtn" disabled>Resend code</button>
+    </div>
+
+    <button type="submit" class="btn primary verify-btn"><span>VERIFY &amp; ACCESS COMMAND CENTER</span></button>
+  </form>
+
+  <div class="msg" id="msg" role="status" aria-live="polite"></div>
+
+  <a href="login.html" class="back-link">← Back to Sign In</a>
+
+  <p class="demo-note"><strong>Demo Mode:</strong> Enter any 6-digit code (e.g., <code class="mono">123456</code>) to proceed.</p>
+
+  <p class="footer">AIPECT International &copy; 2050 <a href="index.html">← Website</a></p>
+</div>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const $$=s=>document.querySelectorAll(s);
+  const showMsg=(text,type='info')=>{const el=$('#msg');el.textContent=text;el.className='msg '+type;setTimeout(()=>{if(el.textContent===text){el.textContent='';el.className='msg'}},5000)};
+  const setBtnLoading=(btn,loading)=>{btn.disabled=loading;btn.querySelector('span').textContent=loading?'VERIFYING...':'VERIFY &amp; ACCESS COMMAND CENTER'};
+
+  const inputs=$$('.otp-input');
+  const resendBtn=$('#resendBtn');
+  const timerEl=$('#timer');
+  const targetEmail=$('#targetEmail');
+  let timeLeft=120, timerId=null, resendTimerId=null;
+
+  const user=JSON.parse(localStorage.getItem('eduverse-demo-user')||'{}');
+  if(user.email) targetEmail.textContent=user.email;
+
+  function startTimer(){
+    timeLeft=120; updateTimer(); clearInterval(timerId);
+    timerId=setInterval(()=>{timeLeft--;updateTimer();if(timeLeft<=0){clearInterval(timerId);onTimerExpiry()}},1000);
+    resendBtn.disabled=true; clearInterval(resendTimerId);
+    let resendLeft=60; resendBtn.textContent=`Resend in ${resendLeft}s`;
+    resendTimerId=setInterval(()=>{resendLeft--;resendBtn.textContent=resendLeft>0?`Resend in ${resendLeft}s`:`Resend code`;if(resendLeft<=0){clearInterval(resendTimerId);resendBtn.disabled=false;resendBtn.textContent='Resend code'}},1000);
+  }
+  function updateTimer(){const m=String(Math.floor(timeLeft/60)).padStart(2,'0');const s=String(timeLeft%60).padStart(2,'0');timerEl.textContent=`${m}:${s}`;}
+  function onTimerExpiry(){showMsg('Code expired. Please request a new one.','error');inputs.forEach(i=>{i.disabled=true;i.value='';i.classList.remove('filled')});}
+
+  inputs.forEach((input,i)=>{
+    input.addEventListener('input',e=>{
+      const val=e.target.value.replace(/\D/g,''); e.target.value=val;
+      if(val){e.target.classList.add('filled'); if(i<inputs.length-1)inputs[i+1].focus()}
+      else{e.target.classList.remove('filled')}
+      const allFilled=[...inputs].every(inp=>inp.value); if(allFilled)inputs[inputs.length-1].focus();
+    });
+    input.addEventListener('keydown',e=>{
+      if(e.key==='Backspace'&&!e.target.value&&i>0){inputs[i-1].focus();inputs[i-1].value='';inputs[i-1].classList.remove('filled')}
+      if(e.key==='ArrowRight'&&i<inputs.length-1)inputs[i+1].focus();
+      if(e.key==='ArrowLeft'&&i>0)inputs[i-1].focus();
+    });
+    input.addEventListener('paste',e=>{e.preventDefault();const text=(e.clipboardData||window.clipboardData).getData('text').replace(/\D/g,'').slice(0,6);text.split('').forEach((ch,idx)=>{if(inputs[idx]){inputs[idx].value=ch;inputs[idx].classList.add('filled')}});inputs[Math.min(text.length,inputs.length-1)].focus()});
+  });
+
+  $('#otpForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const code=[...inputs].map(i=>i.value).join('');
+    if(code.length!==6){showMsg('Please enter all 6 digits','error');inputs[0].focus();return}
+    const btn=e.target.querySelector('button[type="submit"]');
+    setBtnLoading(btn,true);
+    await new Promise(r=>setTimeout(r,800));
+    clearInterval(timerId); clearInterval(resendTimerId);
+    inputs.forEach(i=>i.classList.remove('error'));
+    sessionStorage.setItem('eduverse-demo-otp-verified','true');
+    showMsg('Verification successful. Redirecting to Command Center...','success');
+    setTimeout(()=>location.href='command-center.html',1000);
+  });
+
+  resendBtn.addEventListener('click',()=>{
+    if(resendBtn.disabled)return;
+    showMsg('New code sent (demo: any 6 digits works)','info');
+    inputs.forEach(i=>{i.value='';i.classList.remove('filled')});
+    inputs[0].focus();
+    startTimer();
+  });
+
+  function updateTime(){$('#sysTime').textContent=new Date().toLocaleString([],{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}
+  updateTime();setInterval(updateTime,1000);
+  startTimer();
+})();
+</script>
+</body>
+</html>

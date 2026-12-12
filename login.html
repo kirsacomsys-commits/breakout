@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050912">
+<title>AIPECT HUD — Secure Access</title>
+<meta name="description" content="AIPECT HUD Command Center — Secure Authentication Portal">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050912; --panel:#0a1222; --ink:#e6f1ff; --mute:#8ca4c4; --line:#1a2b48;
+  --c:#00f0ff; --g:#10b981; --a:#f59e0b; --r:#f43f5e; --m:#0ea5b7; --pk:#7ff6ff; --dt:#0c2a3d;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)
+}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f0f5fa;--panel:#ffffff;--ink:#0b1d2e;--mute:#546e85;--line:#cbdbe8;--c:#08818d;--g:#13744d;--a:#8f6200;--r:#b0303f;--m:#0a7f8f;--pk:#0a6573;--dt:#d4e8f0}}
+*,*:before,*:after{box-sizing:inherit}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 "Inter",system-ui,sans-serif;overflow-x:hidden;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+a{color:var(--c);text-decoration:none}a:hover{text-decoration:underline}
+.btn{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--line);padding:10px 16px;cursor:pointer;border-radius:8px;transition:border-color .15s,background .15s,color .15s}
+.btn:hover,.btn:focus-visible{border-color:var(--c)}
+.btn.primary{background:var(--c);color:var(--bg);border-color:var(--c)}
+.btn.primary:hover{background:#00d4e0;border-color:#00d4e0}
+.btn.ghost{color:var(--mute)} .btn.ghost:hover{color:var(--ink);border-color:var(--mute)}
+.panel{position:relative;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 92%,transparent);border-radius:16px;padding:32px;max-width:440px;width:100%;box-shadow:0 0 60px rgba(0,240,255,0.06)}
+.panel:before,.panel:after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--c)}
+.panel:before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+.panel:after{right:-1px;bottom:-1px;border-left:0;border-top:0}
+.brand{font-size:18px;font-weight:700;letter-spacing:.12em;text-align:center;margin-bottom:8px}
+.brand span{color:var(--c);font-weight:500;letter-spacing:.04em;margin-left:6px}
+.subtitle{text-align:center;color:var(--mute);font-size:13px;margin-bottom:28px}
+.status-row{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:20px;font-size:12px;color:var(--mute)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 9px var(--g);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:color-mix(in srgb,var(--bg) 60%,var(--panel));border:1px solid var(--line);border-radius:10px;padding:4px;margin-bottom:24px}
+.tab{position:relative;z-index:1;padding:10px;font:inherit;font-size:13px;font-weight:600;color:var(--mute);background:transparent;border:0;cursor:pointer;transition:color .2s}
+.tab.active{color:var(--ink)}
+.tab-indicator{position:absolute;top:4px;left:4px;width:calc(50% - 4px);height:calc(100% - 8px);background:linear-gradient(90deg,var(--c),var(--m));border-radius:8px;box-shadow:0 2px 12px rgba(0,240,255,0.3);transition:transform .3s cubic-bezier(.22,1,.36,1);z-index:0}
+.tab-indicator.signup{transform:translateX(100%)}
+.field{margin-bottom:18px}
+.field label{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin-bottom:8px}
+.input-wrap{position:relative;display:flex;align-items:center}
+.input-wrap svg{position:absolute;left:12px;width:18px;height:18px;color:var(--mute);pointer-events:none}
+.input-wrap input{width:100%;font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:12px 14px 12px 42px;transition:border-color .15s,box-shadow .15s,background .15s}
+.input-wrap input:focus{outline:none;border-color:var(--c);box-shadow:0 0 0 3px rgba(0,240,255,0.15);background:color-mix(in srgb,var(--bg) 40%,var(--panel))}
+.input-wrap input::placeholder{color:var(--mute);opacity:.6}
+.input-wrap .toggle{position:absolute;right:12px;background:none;border:0;color:var(--mute);cursor:pointer;font-size:11px;font-weight:600;padding:4px 8px;border-radius:6px;transition:color .15s}
+.input-wrap .toggle:hover{color:var(--c)}
+.options{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;font-size:13px}
+.options label{display:flex;align-items:center;gap:8px;color:var(--mute);cursor:pointer}
+.options input[type="checkbox"]{appearance:none;width:16px;height:16px;border:1.5px solid var(--line);border-radius:4px;background:transparent;display:grid;place-items:center;transition:border-color .15s,background .15s}
+.options input[type="checkbox"]:checked{border-color:var(--c);background:var(--c)}
+.options input[type="checkbox"]:checked::after{content:"";width:5px;height:9px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg);margin-bottom:2px}
+.options a{color:var(--c);font-size:13px}
+.options a:hover{text-decoration:underline}
+.divider{display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--mute);font-size:12px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.divider span{text-transform:uppercase;letter-spacing:.08em}
+.btn-social{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:color-mix(in srgb,var(--bg) 40%,var(--panel));border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;transition:border-color .15s,background .15s}
+.btn-social:hover{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--panel))}
+.btn-social svg{width:18px;height:18px}
+.msg{min-height:20px;font-size:13px;margin-bottom:12px;text-align:center}
+.msg.error{color:var(--r)}
+.msg.success{color:var(--g)}
+.msg.info{color:var(--c)}
+.demo-note{font-size:11px;color:var(--mute);text-align:center;margin-top:16px;padding-top:16px;border-top:1px dashed var(--line)}
+.demo-note strong{color:var(--ink)}
+.footer{text-align:center;margin-top:24px;font-size:12px;color:var(--mute)}
+.footer a{margin-left:8px}
+@media (max-width:480px){.panel{padding:24px 20px}}
+</style>
+</head>
+<body>
+<div class="panel" role="main">
+  <div class="brand">AIPECT<span>HUD</span></div>
+  <p class="subtitle">Command Center Authentication Portal</p>
+
+  <div class="status-row" aria-label="System status">
+    <span class="dot" aria-hidden="true"></span>
+    <span>SECURE CONNECTION ESTABLISHED</span>
+    <span class="mono" id="sysTime"></span>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Authentication mode">
+    <div class="tab-indicator" id="tabIndicator" aria-hidden="true"></div>
+    <button type="button" class="tab active" role="tab" aria-selected="true" id="tabLogin" onclick="switchTab('login')">SIGN IN</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" id="tabSignup" onclick="switchTab('signup')">REGISTER</button>
+  </div>
+
+  <form id="loginForm" novalidate>
+    <div class="field">
+      <label for="email">Email Address</label>
+      <div class="input-wrap">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <input type="email" id="email" name="email" placeholder="admin@aipect.edu" autocomplete="email" required aria-required="true">
+      </div>
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <div class="input-wrap">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="current-password" required aria-required="true">
+        <button type="button" class="toggle" onclick="togglePassword('password')" aria-label="Toggle password visibility">SHOW</button>
+      </div>
+    </div>
+    <div class="options">
+      <label><input type="checkbox" id="remember" name="remember" checked> <span>Remember me</span></label>
+      <a href="#" id="forgotLink">Forgot password?</a>
+    </div>
+    <button type="submit" class="btn primary" style="width:100%"><span>ACCESS COMMAND CENTER</span></button>
+  </form>
+
+  <form id="signupForm" novalidate hidden>
+    <div class="field">
+      <label for="suName">Full Name</label>
+      <div class="input-wrap">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <input type="text" id="suName" name="fullname" placeholder="Your full name" autocomplete="name" required aria-required="true">
+      </div>
+    </div>
+    <div class="field">
+      <label for="suEmail">Email Address</label>
+      <div class="input-wrap">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <input type="email" id="suEmail" name="email" placeholder="you@aipect.edu" autocomplete="email" required aria-required="true">
+      </div>
+    </div>
+    <div class="field">
+      <label for="suPassword">Create Password</label>
+      <div class="input-wrap">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <input type="password" id="suPassword" name="password" placeholder="Min 8 characters" autocomplete="new-password" required aria-required="true" minlength="8">
+        <button type="button" class="toggle" onclick="togglePassword('suPassword')" aria-label="Toggle password visibility">SHOW</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="suConfirm">Confirm Password</label>
+      <div class="input-wrap">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="20 6 9 17 4 12"/></svg>
+        <input type="password" id="suConfirm" name="confirm" placeholder="Confirm password" autocomplete="new-password" required aria-required="true">
+        <button type="button" class="toggle" onclick="togglePassword('suConfirm')" aria-label="Toggle password visibility">SHOW</button>
+      </div>
+    </div>
+    <div class="options">
+      <label><input type="checkbox" id="suTerms" name="terms" required> <span>I agree to the <a href="#">Terms of Service</a> & <a href="#">Privacy Policy</a></span></label>
+    </div>
+    <button type="submit" class="btn primary" style="width:100%"><span>CREATE ACCOUNT</span></button>
+  </form>
+
+  <div class="divider"><span>OR CONTINUE WITH</span></div>
+
+  <button type="button" class="btn-social" onclick="handleGoogleAuth()">
+    <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+    <span>Continue with Google</span>
+  </button>
+
+  <div class="msg" id="msg" role="status" aria-live="polite"></div>
+
+  <p class="demo-note"><strong>Demo Mode:</strong> No real authentication. Any credentials work. After sign in, you'll complete OTP verification to access the Command Center.</p>
+
+  <p class="footer">AIPECT International &copy; 2050 <a href="index.html">← Website</a></p>
+</div>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const showMsg=(text,type='info')=>{const el=$('#msg');el.textContent=text;el.className='msg '+type;setTimeout(()=>{if(el.textContent===text){el.textContent='';el.className='msg'}},5000)};
+  const setBtnLoading=(btn,loading)=>{btn.disabled=loading;btn.querySelector('span').textContent=loading?'PROCESSING...':'ACCESS COMMAND CENTER'};
+  const switchTab=(mode)=>{const isSignup=mode==='signup';$('#loginForm').hidden=isSignup;$('#signupForm').hidden=!isSignup;$('#tabLogin').classList.toggle('active',!isSignup);$('#tabSignup').classList.toggle('active',isSignup);$('#tabLogin').setAttribute('aria-selected',!isSignup);$('#tabSignup').setAttribute('aria-selected',isSignup);$('#tabIndicator').classList.toggle('signup',isSignup);$('#msg').textContent='';$('#msg').className='msg'};
+  const togglePassword=(id)=>{const input=$( `#${id}` ),btn=input.nextElementSibling;if(input.type==='password'){input.type='text';btn.textContent='HIDE'}else{input.type='password';btn.textContent='SHOW'}};
+  const validateEmail=(e)=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+  const handleGoogleAuth=()=>showMsg('Google auth not configured in demo mode', 'info');
+
+  $('#loginForm').addEventListener('submit',async(e)=>{
+    e.preventDefault();
+    const btn=e.target.querySelector('button[type="submit"]');
+    const email=$('#email').value.trim().toLowerCase();
+    const password=$('#password').value;
+    if(!validateEmail(email))return showMsg('Invalid email format','error');
+    if(!password)return showMsg('Password required','error');
+    setBtnLoading(btn,true);
+    await new Promise(r=>setTimeout(r,800));
+    localStorage.setItem('eduverse-demo-user',JSON.stringify({email,name:email.split('@')[0],role:'super_admin'}));
+    sessionStorage.setItem('eduverse-demo-role','super_admin');
+    showMsg('Sign in successful. Redirecting to OTP verification...','success');
+    setTimeout(()=>location.href='verification.html',1000);
+  });
+
+  $('#signupForm').addEventListener('submit',async(e)=>{
+    e.preventDefault();
+    const btn=e.target.querySelector('button[type="submit"]');
+    const name=$('#suName').value.trim();
+    const email=$('#suEmail').value.trim().toLowerCase();
+    const password=$('#suPassword').value;
+    const confirm=$('#suConfirm').value;
+    if(!name)return showMsg('Full name required','error');
+    if(!validateEmail(email))return showMsg('Invalid email format','error');
+    if(password.length<8)return showMsg('Password must be at least 8 characters','error');
+    if(password!==confirm)return showMsg('Passwords do not match','error');
+    setBtnLoading(btn,true);
+    await new Promise(r=>setTimeout(r,800));
+    localStorage.setItem('eduverse-demo-user',JSON.stringify({email,name,role:'super_admin'}));
+    sessionStorage.setItem('eduverse-demo-role','super_admin');
+    showMsg('Account created. Redirecting to OTP verification...','success');
+    setTimeout(()=>location.href='verification.html',1000);
+  });
+
+  $('#forgotLink').addEventListener('click',e=>{e.preventDefault();showMsg('Password reset not configured in demo mode','info')});
+
+  window.switchTab=switchTab;
+  window.togglePassword=togglePassword;
+  window.handleGoogleAuth=handleGoogleAuth;
+
+  function updateTime(){$('#sysTime').textContent=new Date().toLocaleString([],{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}
+  updateTime();setInterval(updateTime,1000);
+})();
+</script>
+</body>
+</html>
