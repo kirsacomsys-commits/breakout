@@ -90,8 +90,8 @@ h3{margin:14px 0 8px;font-size:12px;font-weight:500;color:var(--mute)}
   const isSuperAdmin = role === 'super_admin';
 
   if (!isSuperAdmin) {
-    document.documentElement.style.display = 'none';
-    document.write(`
+    // Replace the entire document with access denied page
+    document.documentElement.innerHTML = `
       <!doctype html>
       <html lang="en">
       <head>
@@ -148,8 +148,7 @@ h3{margin:14px 0 8px;font-size:12px;font-weight:500;color:var(--mute)}
         </div>
       </body>
       </html>
-    `);
-    document.close();
+    `;
     throw new Error('Access denied: Super Admin required');
   }
 })();
