@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050912">
 <title>AIPECT HUD Command Center</title>
 <meta name="claude:search" content="A sci-fi heads-up display dashboard for AIPECT International. A rotating radar shows six institution areas (admissions, academics, campus operations, finance and people, quality and risk, industry and growth) with live health scores, KPI bars and an event log. Dark cockpit look with cyan lines, like a mission control or game HUD. Uses sample figures.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -60,36 +61,6 @@ h3{margin:14px 0 8px;font-size:12px;font-weight:500;color:var(--mute)}
 #mw input:focus-visible,#mw select:focus-visible,#mw textarea:focus-visible,.groups input:focus-visible{outline:2px solid var(--c);outline-offset:1px}
 .tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th{text-align:left;color:var(--mute);font-weight:500;padding:8px;border-bottom:1px solid var(--line)}td{padding:8px;border-bottom:1px dashed var(--line)}
 .chip{font:inherit;font-size:12px;color:var(--ink);background:transparent;border:1px solid var(--line);padding:3px 9px;cursor:pointer}.chip:hover,.chip:focus-visible{border-color:var(--c)}
-/* reference skin: magenta and teal, rounded frames, segmented meters */
-.panel{border:2px solid var(--line);border-radius:14px}
-.panel:before,.panel:after{top:auto;left:auto;right:auto;bottom:-7px;width:12px;height:12px;border:2px solid var(--line);border-radius:50%;background:var(--bg)}
-.panel:before{left:18px}.panel:after{right:18px}
-.brand{color:var(--m)}.brand span{color:var(--c)}h2{color:var(--pk)}
-.groups button{border:2px solid var(--line);border-radius:10px}
-.groups button[aria-pressed="true"]{border-color:var(--m);background:color-mix(in srgb,var(--m) 16%,transparent)}
-.pill{border-radius:99px;border:2px solid var(--line)}
-.bar{height:12px;margin-top:7px;background:repeating-linear-gradient(90deg,var(--dt) 0 6px,transparent 6px 8px)}
-.bar i{background:linear-gradient(90deg,var(--m),var(--pk) 70%,var(--c));-webkit-mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 8px);mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 8px)}
-.kt{border:2px solid var(--line);border-radius:8px;background:repeating-linear-gradient(135deg,var(--dt) 0 6px,transparent 6px 12px)}.kt b{color:var(--pk)}
-.b{border:2px solid var(--line);border-radius:99px}.b.p{background:var(--m);border-color:var(--m);color:#fff}
-.chip{border:2px solid var(--line);border-radius:99px}
-#mw input,#mw select,#mw textarea,.groups input{border:2px solid var(--line);border-radius:8px}
-.ok{color:var(--g)}.info{color:var(--c)}.warn{color:var(--a)}.bad{color:var(--r)}
-.eq{display:flex;align-items:flex-end;gap:2px;height:84px;border:2px solid var(--line);border-radius:8px;padding:6px}
-.eq i{flex:1;cursor:pointer;background:linear-gradient(0deg,var(--m),var(--pk) 65%,var(--c));-webkit-mask:repeating-linear-gradient(0deg,#000 0 4px,transparent 4px 6px);mask:repeating-linear-gradient(0deg,#000 0 4px,transparent 4px 6px)}
-.tg{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);cursor:pointer}
-.tg input{-webkit-appearance:none;appearance:none;width:44px;height:24px;margin:0;border-radius:99px;border:2px solid var(--line);background:var(--dt);position:relative;cursor:pointer}
-.tg input:before{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--mute);transition:transform .2s,background .2s}
-.tg input:checked:before{transform:translateX(20px);background:var(--c)}
-.tg input:focus-visible{outline:2px solid var(--c);outline-offset:2px}
-.ins{grid-area:ins;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px;align-items:start}
-.ins h3{margin:0 0 6px;color:var(--pk)}.ins svg{width:100%;height:auto;max-height:150px;display:block}.sm{font-size:11px;margin-top:4px}
-#glob{width:150px;height:150px;display:block;margin:0 auto}#wv{max-height:100px}
-#rd{margin:0 0 10px;font-size:12px;line-height:1.6;color:var(--pk);border:2px solid var(--line);border-radius:6px;padding:8px;white-space:pre}
-.hxg{cursor:pointer}.hxg:hover polygon{fill-opacity:.55}
-.hb{position:relative;height:18px;border:2px solid var(--line);background:repeating-linear-gradient(135deg,var(--dt) 0 8px,transparent 8px 16px)}.hb i{position:absolute;inset:0 auto 0 0;background:var(--c)}
-.chv{color:var(--pk);letter-spacing:.25em;font-size:13px;margin-top:6px}
-@media (prefers-reduced-motion:reduce){#wv{opacity:.9}}
 /* supplied stylesheet: panels, metrics, module cards, event log */
 .panel{border:1px solid var(--line);border-radius:10px;padding:1.25rem}.panel:before,.panel:after{display:none}
 .top{padding:1rem 1.5rem}.detail,.log,.groups,.mods{display:flex;flex-direction:column;gap:1rem}
@@ -117,7 +88,7 @@ h3{margin:14px 0 8px;font-size:12px;font-weight:500;color:var(--mute)}
 <div class="hud">
   <header class="panel top">
     <div class="brand">AIPECT<span>Command HUD</span></div>
-    <div class="pills"><span class="pill"><i class="dot"></i>Systems nominal</span><span class="pill">Records saved in this browser</span><a class="pill" href="https://claude.ai/artifact/MN4dfxznyaZtNenDyYHQZA" target="_blank" rel="noopener" style="color:var(--c);text-decoration:none">Website ↗</a><label class="tg"><input type="checkbox" id="sweepT" checked>Animation</label></div>
+    <div class="pills"><span class="pill"><i class="dot"></i>Systems nominal</span><span class="pill">Records saved in this browser</span><a class="pill" href="https://claude.ai/artifact/9RkHswzKwQhyvZVHS3Jkac" target="_blank" rel="noopener" style="color:var(--c);text-decoration:none">Website ↗</a><label class="tg"><input type="checkbox" id="sweepT" checked>Animation</label></div>
     <div class="clock mono" id="clk">--:--:--</div>
   </header>
   <nav class="panel groups" aria-label="Institution areas"><h2>Areas</h2><input id="jm" list="jl" placeholder="Jump to a module" aria-label="Jump to a module"><datalist id="jl"></datalist><div id="gl"></div><button type="button" id="eall">Export all records</button><button type="button" id="rst">Reset sample data</button><h3>Module health</h3><div id="eq" class="eq" aria-hidden="true"></div></nav>

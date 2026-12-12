@@ -86,12 +86,9 @@ public
 .env.*
 settings.json
 
-# Stores VSCode versions, recently used files, settings extensions
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
+# VSCode folder and workspace files
+.vscode/
+.history/
 
 # OS generated files
 .DS_Store
