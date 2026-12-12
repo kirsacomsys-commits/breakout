@@ -83,12 +83,83 @@ h3{margin:14px 0 8px;font-size:12px;font-weight:500;color:var(--mute)}
 .groups .am button:hover,.groups .am button[aria-current="true"]{background:color-mix(in srgb,var(--m) 16%,transparent)}
 .am .gl{color:var(--c);width:16px;flex:none;text-align:center}.am span:nth-child(2){flex:1}.am b{font-size:11px}
 </style>
+<script>
+// Super Admin access check - runs before HUD renders
+(function() {
+  const role = localStorage.getItem('eduverse-demo-role') || sessionStorage.getItem('eduverse-demo-role');
+  const isSuperAdmin = role === 'super_admin';
+
+  if (!isSuperAdmin) {
+    document.documentElement.style.display = 'none';
+    document.write(`
+      <!doctype html>
+      <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Access Denied - AIPECT HUD</title>
+        <style>
+          * { box-sizing: border-box; }
+          body {
+            margin: 0; min-height: 100vh;
+            background: #050912; color: #e6f1ff;
+            font: 16px/1.5 "Inter", system-ui, sans-serif;
+            display: flex; align-items: center; justify-content: center;
+            padding: 20px;
+          }
+          .denied {
+            text-align: center; max-width: 480px;
+            border: 1px solid #1a2b48; border-radius: 16px;
+            padding: 3rem 2rem;
+            background: linear-gradient(180deg, #0a1222 0%, #050912 100%);
+            box-shadow: 0 0 60px rgba(0, 240, 255, 0.08);
+          }
+          .icon {
+            width: 80px; height: 80px; margin: 0 auto 1.5rem;
+            border: 2px solid #f43f5e; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(244, 63, 94, 0.1);
+          }
+          .icon svg { width: 40px; height: 40px; stroke: #f43f5e; }
+          h1 { font-size: 1.75rem; font-weight: 700; margin: 0 0 0.75rem; letter-spacing: 0.02em; }
+          .subtitle { color: #8ca4c4; margin-bottom: 2rem; font-size: 1.05rem; line-height: 1.6; }
+          .btn {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 0.875rem 1.75rem; font: inherit; font-weight: 600;
+            background: transparent; color: #00f0ff; border: 1px solid #00f0ff;
+            border-radius: 8px; cursor: pointer; text-decoration: none;
+            transition: background 0.2s, color 0.2s;
+          }
+          .btn:hover { background: #00f0ff; color: #050912; }
+        </style>
+      </head>
+      <body>
+        <div class="denied">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="16"/>
+              <line x1="8" y1="12" x2="16" y2="12"/>
+            </svg>
+          </div>
+          <h1>Access Denied</h1>
+          <p class="subtitle">This page is restricted to Super Admin users only. You don't have permission to view the AIPECT HUD Command Center.</p>
+          <a class="btn" href="index.html">← Return to Website</a>
+        </div>
+      </body>
+      </html>
+    `);
+    document.close();
+    throw new Error('Access denied: Super Admin required');
+  }
+})();
+</script>
 </head>
 <body>
 <div class="hud">
   <header class="panel top">
     <div class="brand">AIPECT<span>Command HUD</span></div>
-    <div class="pills"><span class="pill"><i class="dot"></i>Systems nominal</span><span class="pill">Records saved in this browser</span><a class="pill" href="https://claude.ai/artifact/9RkHswzKwQhyvZVHS3Jkac" target="_blank" rel="noopener" style="color:var(--c);text-decoration:none">Website ↗</a><label class="tg"><input type="checkbox" id="sweepT" checked>Animation</label></div>
+    <div class="pills"><span class="pill"><i class="dot"></i>Systems nominal</span><span class="pill">Records saved in this browser</span><a class="pill" href="index.html" style="color:var(--c);text-decoration:none">Website ↗</a><label class="tg"><input type="checkbox" id="sweepT" checked>Animation</label></div>
     <div class="clock mono" id="clk">--:--:--</div>
   </header>
   <nav class="panel groups" aria-label="Institution areas"><h2>Areas</h2><input id="jm" list="jl" placeholder="Jump to a module" aria-label="Jump to a module"><datalist id="jl"></datalist><div id="gl"></div><button type="button" id="eall">Export all records</button><button type="button" id="rst">Reset sample data</button><h3>Module health</h3><div id="eq" class="eq" aria-hidden="true"></div></nav>
