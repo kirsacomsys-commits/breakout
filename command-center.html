@@ -134,6 +134,7 @@ h3{margin:14px 0 8px;font-size:12px;font-weight:500;color:var(--mute)}
 </div>
 <script>
 // Role detection and badge
+let logoutInProgress = false;
 const role = localStorage.getItem('eduverse-demo-role') || sessionStorage.getItem('eduverse-demo-role') || 'student';
 const validRoles = ['super_admin', 'dept_head', 'staff', 'student'];
 const roleDisplay = {
@@ -143,9 +144,11 @@ const roleDisplay = {
   'student': 'Student'
 };
 
-// Show role-appropriate access
+// Show role-appropriate access - skip redirect if logout is in progress
 if (!role || !validRoles.includes(role)) {
-  window.location.replace('login.html');
+  if (!logoutInProgress) {
+    window.location.replace('login.html');
+  }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -159,6 +162,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const logoutBtn = document.getElementById('logout');
   if (logoutBtn) {
     logoutBtn.addEventListener('click', () => {
+      logoutInProgress = true;
       localStorage.removeItem('eduverse-demo-role');
       sessionStorage.removeItem('eduverse-demo-role');
       window.location.replace('login.html');
