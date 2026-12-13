@@ -158,74 +158,13 @@ if (roleBadgeEl) {
 
 // Render modules based on role access
 const roleModules = {
-  'super_admin': G,  // All modules
+  'super_admin': G,
   'dept_head': G.filter(g => g.s === 'Admissions' || g.s === 'Academics' || g.s === 'Campus ops' || g.s === 'Finance & HR'),
   'staff': G.filter(g => g.s === 'Campus ops' || g.s === 'Finance & HR'),
   'student': G.filter(g => g.s === 'Admissions' || g.s === 'Academics')
 };
 const activeModules = roleModules[role] || G;
-
-// Add role indicator to modules header
-const modsSection = document.querySelector('.mods');
-if (modsSection) {
-  const roleTag = document.createElement('div');
-  roleTag.style.cssText = 'font-size:11px;color:var(--mute);margin-bottom:8px;';
-  roleTag.textContent = `Role: ${roleDisplay[role]} — ${activeModules.length} of ${G.length} modules visible`;
-  modsSection.insertBefore(roleTag, modsSection.firstElementChild);
-}
-</script>
-{n:'Admissions & students',s:'Admissions',h:92,kp:[['Applicants in pipeline','1,284',78],['Interviews booked','86',62],['Attendance today','94%',94]],m:['Admissions & students','Interview calendar','Universal student identity','Student attendance']},
-{n:'Academics',s:'Academics',h:88,kp:[['Active courses','42',70],['Assessments due','17',45],['Credentials issued','318',83]],m:['Courses','Academic management','Exams & assessment','Assessment & certification QA','Curriculum review & programme quality','Credentials','Credential operations & verification','Course register','Trade groups','Technology domains','Competency levels','Course types','Skills badges']},
-{n:'Campus operations',s:'Campus ops',h:81,kp:[['Open support tickets','23',38],['Assets in service','412',91],['Library loans','156',64]],m:['Campus management','Institutional setup','Transport management','Library & books','Assets & equipment','Procurement & inventory','Events & activities','Complaints & support','Academies','Mandatory registers']},
-{n:'Finance & people',s:'Finance & HR',h:86,kp:[['Fees collected','87%',87],['Staff tasks open','31',52],['Staff on duty','94%',94]],m:['Finance & fees','HR & staff','Department head dashboard','Staff task workspace','Insights & exports','Departments','Governance structure','Implementation roadmap','Priority documents']},
-{n:'Quality & risk',s:'Quality & risk',h:79,kp:[['Compliance checks passed','91%',91],['Open risks','9',30],['Policies due for review','6',24]],m:['Quality assurance & compliance','Risk management','Policies & documents','Agreements & MoUs','KPIs','Institutional risk register','Quality standards','Internal standards','Document hierarchy']},
-{n:'Industry & growth',s:'Growth',h:90,kp:[['Employer partners','38',72],['Placements this term','64',66],['Incubation teams','12',48]],m:['Employer & industry relations','Career & recruitment','Freelancing & digital work','Entrepreneurship & incubation','Research & innovation','Digital platform & AI systems','Industry research & intelligence','Partner network','Career tracks','Ecosystem pillars','Business pathways','Priority regions','Platform systems']}];
-
-const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
-const col=h=>h>=85?'var(--g)':h>=75?'var(--a)':'var(--r)';
-const P=(i,r)=>{const a=(-90+i*60)*Math.PI/180;return[Math.cos(a)*r,Math.sin(a)*r]};
-let sel=0,ang=0,ev=0;
-$('#nodes').innerHTML=G.map((g,i)=>{const[x,y]=P(i,170);return`<g class="nd" tabindex="0" role="button" data-i="${i}" transform="translate(${x} ${y})"><line id="l${i}" x1="${-x}" y1="${-y}" x2="0" y2="0" stroke-opacity=".4"/><circle id="s${i}" r="42" fill="none" stroke="var(--c)" stroke-dasharray="4 5"/><circle id="c${i}" r="31" fill="var(--panel)" stroke-width="2"/><text id="v${i}" y="6" text-anchor="middle" fill="var(--ink)" font-size="19" font-family="IBM Plex Mono,monospace"></text><text y="58" text-anchor="middle" fill="var(--ink)" font-size="13">${g.s}</text></g>`}).join('');
-$('#gl').innerHTML=G.map((g,i)=>`<button type="button" data-i="${i}"><div class="row"><span>${g.n}</span><b class="mono" id="gh${i}"></b></div><div class="bar"><i id="gb${i}"></i></div></button>`).join('');
-function upd(){
-  G.forEach((g,i)=>{const c=col(g.h);
-    $('#v'+i).textContent=g.h;$('#c'+i).setAttribute('stroke',c);$('#l'+i).setAttribute('stroke',c);
-    $('#s'+i).style.display=i===sel?'':'none';$('#nodes').children[i].setAttribute('aria-label',g.n+', health '+g.h+' percent');$('#nodes').children[i].setAttribute('aria-pressed',i===sel);
-    $('#gh'+i).textContent=g.h+'%';$('#gh'+i).style.color=c;$('#gb'+i).style.width=g.h+'%';
-    $('#gl').children[i].setAttribute('aria-pressed',i===sel)});
-  $('#ov').textContent=Math.round(G.reduce((s,g)=>s+g.h,0)/G.length);
-}
-function detail(){const g=G[sel];
-  $('#detail').innerHTML=`<h2>${g.n}</h2><div class="gauge"><svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="60" cy="60" r="48" fill="none" stroke="${col(g.h)}" stroke-width="8" stroke-dasharray="${(g.h*3.016).toFixed(1)} 301.6" transform="rotate(-90 60 60)"/><text x="60" y="67" text-anchor="middle" fill="var(--ink)" font-size="24" font-family="IBM Plex Mono,monospace">${g.h}</text></svg><p>Area health<br><span class="mute">Calculated from module records</span></p></div>`+
-  kpis(g)+
-  `<h3>Modules in this area</h3><div class="chips">${g.m.map(m=>`<button type="button" class="chip" data-mod="${m}">${m} <b style="color:${col(mh(m))}">${mh(m)}</b></button>`).join('')}</div>`}
-function pick(i){sel=i;upd();detail()}
-const SP={
-'Admissions & students':'Applicant|Programme|Source:Aisha Khan,Omar Siddiqui,Hina Raza|AI Foundations,Automation,Building|Website,Referral,Campus visit',
-'Interview calendar':'Candidate|Panel|Slot:Bilal Ahmed,Sara Malik,Zain Ali|Academic panel,Admissions panel|Mon 10:00,Tue 14:30,Thu 11:15',
-'Universal student identity':'Student|ID|Campus:Hamza Sheikh,Noor Fatima,Ali Raza|AIP-0142,AIP-0143,AIP-0144|Main,Online,North',
-'Student attendance':'Class|Instructor|Cohort:Prompting lab,Automation studio,Ethics seminar|Dr Rizvi,Ms Qureshi,Mr Baig|Cohort A,Cohort B',
-'Courses':'Course|Level|Lead:AI Fundamentals,Workflow Automation,Chatbot Building|Beginner,Intermediate,Advanced|Dr Rizvi,Ms Qureshi',
-'Academic management':'Item|Owner|Term:Timetable draft,Grade moderation,Cohort allocation|Registrar,Dean,Coordinator|Term 1,Term 2',
-'Exams & assessment':'Assessment|Course|Date:Midterm quiz,Project demo,Final exam|AI Fundamentals,Workflow Automation|12 Jan,26 Jan,09 Feb',
-'Assessment & certification QA':'Review|Reviewer|Scope:Marking sample,Rubric check,Moderation audit|Internal,External|One course,Whole programme',
-'Curriculum review & programme quality':'Unit|Reviewer|Trigger:Prompting module,Ethics module,Tools module|Curriculum board,Industry panel|Annual cycle,Tool update',
-'Credentials':'Credential|Cohort|Issued:Foundations certificate,Automation certificate,Builder certificate|Cohort A,Cohort B|Dec 2026,Nov 2026',
-'Credential operations & verification':'Request|Type|Channel:Verification request,Reissue,Employer check|Digital,Print|Email,Portal',
-'Campus management':'Campus|Capacity|Manager:Main campus,Online campus,North centre|320 seats,Unlimited,120 seats|Director,Online lead,Centre lead',
-'Insights & exports':'Report|Format|Owner:Enrolment summary,Attendance report,Finance snapshot,Risk register|Spreadsheet,PDF|Registrar,Analyst',
-'Institutional setup':'Item|Owner|Site:Campus profile,Department structure,Academy setup|Admin,Director|Main campus,Online campus',
-'Transport management':'Route|Vehicle|Driver:Route 1,Route 2,Route 3|Van 04,Bus 02|Mr Khan,Mr Shah',
-'Library & books':'Title|Member|Due:AI Ethics Handbook,Automation Basics,Prompt Design|Student,Staff|20 Dec,28 Dec',
-'Assets & equipment':'Asset|Location|Custodian:Laptop set,Projector,Lab router|Lab 1,Hall A|IT office,Facilities',
-'Procurement & inventory':'Request|Supplier|Department:Laptop batch,Licences,Furniture|TechSource,CloudSoft|IT,Academic',
-'Events & activities':'Event|Venue|Lead:Open day,Hackathon,Industry talk|Main hall,Online|Events team,Career office',
-'Complaints & support':'Ticket|Category|Owner:Portal login,Fee query,Timetable clash|Access,Finance,Academic|Support desk,Accounts',
-'Finance & fees':'Invoice|Student|Method:Term 1 fee,Instalment 2,Late fee|Hamza Sheikh,Noor Fatima|Bank transfer,Card',
-'HR & staff':'Request|Staff member|Type:Leave request,Contract renewal,Training plan|Ms Qureshi,Mr Baig|Leave,Contract',
-'Department head dashboard':'Objective|Department|Review:Enrolment target,Pass-rate goal,Budget plan|Admissions,Academic|Monthly,Quarterly',
-'Staff task workspace':'Task|Assignee|Due:Update timetable,Mark submissions,Prepare report|Ms Qureshi,Mr Baig|Fri,Next Mon',
-'Quality assurance & compliance':'Check|Standard|Owner:Records audit,Safety walk,Data review|Internal policy,Regulator|Quality lead,Registrar',
+const effectiveG = activeModules;
 'Risk management':'Risk|Rating|Owner:Data loss,Staff turnover,Exam leak|High,Medium,Low|IT lead,HR lead',
 'Policies & documents':'Document|Version|Review:Admissions policy,Privacy policy,Code of conduct|v2.1,v1.4,v3.0|Mar 2027,Jun 2027',
 'Agreements & MoUs':'Agreement|Partner|Expiry:Training MoU,Placement MoU,Licence deal|TechCorp,Local college|Dec 2027,Jun 2027',
@@ -337,7 +276,14 @@ function loop(t){const an=!still&&$('#sweepT').checked;if(an)gr=(gr+.3)%360;glob
   const a=6+34*wl,p=[];for(let i=0;i<=120;i++){const e=Math.sin(i/120*Math.PI),w=an?Math.sin(i*.35+t/250)*Math.sin(i*.09+t/700)*.8+(Math.random()-.5)*.6:Math.sin(i*.4)*.6;p.push((i*2.5)+','+(45+w*a*e).toFixed(1))}
   $('#wvl').setAttribute('points',p.join(' '));requestAnimationFrame(loop)}
 // Use role-filtered modules - keep reference to original G for role display
-const effectiveG = role === 'super_admin' ? G : G.filter(g => g.s === 'Admissions' || g.s === 'Academics' || g.s === 'Campus ops' || g.s === 'Finance & HR');
+const roleModules = {
+  'super_admin': G,
+  'dept_head': G.filter(g => g.s === 'Admissions' || g.s === 'Academics' || g.s === 'Campus ops' || g.s === 'Finance & HR'),
+  'staff': G.filter(g => g.s === 'Campus ops' || g.s === 'Finance & HR'),
+  'student': G.filter(g => g.s === 'Admissions' || g.s === 'Academics')
+};
+const activeModules = roleModules[role] || G;
+const effectiveG = activeModules;
 
 // Render metrics using effective modules count
 function ins(){
