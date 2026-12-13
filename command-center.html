@@ -235,7 +235,7 @@ let ST={},cur=null,q='',fl='all',rc=0,shown=[],lim=100,bc=0;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const q2=s=>'"'+String(s).replace(/"/g,'""')+'"',csv=(h,r)=>[h,...r].map(x=>x.map(q2).join(',')).join('\n');
 const hd=m=>SP[m].slice(0,SP[m].indexOf(':')).split('|');
-function seed(){ST={};let k=0;G.forEach(g=>g.m.forEach(m=>{const s=SP[m],V=s.slice(s.indexOf(':')+1).split('|').map(x=>x.split(',')),sq=k++%2?[2,2,1,0,2]:[2,1,0,2,3];ST[m]=EX[m]?EX[m].map(r=>({v:r.slice(),s:0})):sq.map((st,i)=>({v:V.map((c,j)=>c[(i+j)%c.length]),s:st}))}))}
+	function seed(){ST={};let k=0;G.forEach(g=>g.m.forEach(m=>{const s=SP[m],V=s.slice(s.indexOf(":")+1).split("|").map(x=>x.split(",")),sq=k++%2?[2,2,1,0,2]:[2,1,0,2,3];ST[m]=EX[m]?EX[m].map(r=>({v:r.slice(),s:0})):sq.map((st,i)=>({v:V.map((c,j)=>c[(i+j)%c.length]),s:st}))});ST["Course register"]=ST["Course register"]||[{v:["AIPECT-SW-001","Computer Programming Fundamentals","Software & Application Development","Phase 1"],s:2},{v:["AIPECT-SW-002","Python Programming","Software & Application Development","Phase 1"],s:3},{v:["AIPECT-SW-003","Advanced Python Development","Software & Application Development","Phase 1"],s:1},{v:["AIPECT-SW-004","Java Programming","Software & Application Development","Phase 1"],s:2}];ST["Trade groups"]=ST["Trade groups"]||[{v:["SW","Software & Application Development","Programming, software engineering, testing"],s:3},{v:["AI","Artificial Intelligence & Data Science","AI, analytics, machine learning"],s:2}];ST["Departments"]=ST["Departments"]||[{v:["GOV","Governance & Strategy","پالیسی اور حکمت عملی"],s:0},{v:["ACD","Academic & Curriculum Development","نصاب"],s:1}];ST["KPIs"]=ST["KPIs"]||[{v:["ابتدائی فعال کورسز"],s:3},{v:["فعال Trade Groups"],s:2}];ST["Quality standards"]=ST["Quality standards"]||[{v:["ISO 21001","Educational Organisations Management"],s:3},{v:["ISO 9001","Quality Management"],s:2},{v:["ISO/IEC 17024","Certification of Persons"],s:1}];ST["Internal standards"]=ST["Internal standards"]||[{v:["AIS-001","Course Approval Standard"],s:2},{v:["AIS-002","Competency Framework Standard"],s:3}];ST["Document hierarchy"]=ST["Document hierarchy"]||[{v:["Level 1","Institutional Charter / Constitution"],s:3},{v:["Level 2","Master Institutional Framework"],s:1}];ST["Priority documents"]=ST["Priority documents"]||[{v:["AIPECT Institutional Charter"],s:3},{v:["Institutional Organisation Chart"],s:2}];ST["Implementation roadmap"]=ST["Implementation roadmap"]||[{v:["Days 1–15","Governance, Organisation, Roles"],s:2},{v:["Days 16–30","Course Selection, Curriculum, Approval"],s:3}];ST["Career tracks"]=ST["Career tracks"]||[{v:["1","Employment & Professional Career"],s:3},{v:["2","Skilled Trade Employment"],s:2}];ST["Ecosystem pillars"]=ST["Ecosystem pillars"]||[{v:["1","Academic & Education"],s:3},{v:["2","Technology & Innovation"],s:2}];}
 function load(){let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}seed();if(o)for(const k in o)if(ST[k])ST[k]=o[k]}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
 const mh=m=>{const r=ST[m],n=r.length||1;return Math.round(100*(1-.8*r.filter(x=>x.s===3).length/n-.25*r.filter(x=>x.s===0).length/n))};
@@ -243,11 +243,11 @@ function kpis(g){let t=0,o=0,b=0,d=0;g.m.forEach(m=>ST[m].forEach(x=>{t++;if(x.s
   return[['Records',t,100],['Open or in progress',o,o/n*100],['Blocked',b,b/n*100],['Completed',d,d/n*100]].map(k=>`<div class="kpi"><div class="row"><span>${k[0]}</span><span>${k[1]}</span></div><div class="bar"><i style="width:${k[2]}%"></i></div></div>`).join('')}
 const AM=[["◈", "Overview"], ["▤", "Admissions & students"], ["▦", "Interview calendar"], ["▣", "Courses"], ["⌗", "Academic management"], ["◉", "Exams & assessment"], ["▧", "Credentials"], ["⌖", "Campus management"], ["♧", "Partner network"], ["◷", "Student attendance"], ["＄", "Finance & fees"], ["▤", "Library & books"], ["▰", "Transport management"], ["✧", "Events & activities"], ["◎", "Complaints & support"], ["▦", "Assets & equipment"], ["▤", "Procurement & inventory"], ["◈", "Quality assurance & compliance"], ["⬡", "Risk management"], ["▧", "Policies & documents"], ["▤", "Agreements & MoUs"], ["♧", "Employer & industry relations"], ["♙", "Career & recruitment"], ["⌘", "Freelancing & digital work"], ["✧", "Entrepreneurship & incubation"], ["⌬", "Research & innovation"], ["⌘", "Digital platform & AI systems"], ["◈", "Industry research & intelligence"], ["▤", "Curriculum review & programme quality"], ["◉", "Assessment & certification QA"], ["◇", "Credential operations & verification"], ["◎", "Universal student identity"], ["⌘", "Institutional setup"], ["▣", "Department head dashboard"], ["✓", "Staff task workspace"], ["♙", "HR & staff"], ["⌁", "Insights & exports"], ["▦", "Course register"], ["⬡", "Trade groups"], ["✧", "Technology domains"], ["◈", "Competency levels"], ["◇", "Course types"], ["◉", "Skills badges"], ["◇", "Academies"], ["▥", "Mandatory registers"], ["◇", "Departments"], ["◇", "Governance structure"], ["◇", "Implementation roadmap"], ["✎", "Priority documents"], ["◎", "KPIs"], ["◇", "Institutional risk register"], ["✓", "Quality standards"], ["◇", "Internal standards"], ["◇", "Document hierarchy"], ["↗", "Career tracks"], ["❖", "Ecosystem pillars"], ["⌘", "Business pathways"], ["◇", "Priority regions"], ["◇", "Platform systems"]];
 function am(){const o=Math.round(effectiveG.reduce((a,x)=>a+x.h,0)/effectiveG.length);$('#am').innerHTML=AM.filter(a=>a[1]!=='Overview').map(([g,n])=>{const ov=n==='Overview',h=ov?o:mh(n);return`<button type="button" class="module-card" ${ov?'data-ov="1"':'data-mod="'+n+'"'}${n===cur?' aria-current="true"':''}><span class="gl">${g}</span><span>${n}</span><b class="mono" style="color:${col(h)}">${h}</b><i class="mbar"><u style="width:${h}%;background:${col(h)}"></u></i></button>`}).join('')}
-function refresh(){effectiveG.forEach(g=>g.h=Math.round(g.m.reduce((s,m)=>s+mh(m),0)/g.m.length));upd();detail();if(cur)rows();ins();am();const all=effectiveG.flatMap(g=>g.m),rs=all.flatMap(m=>ST[m]),n=rs.length||1,c=[0,0,0,0];rs.forEach(x=>c[x.s]++);wl=1-c[2]/n;$('#eq').innerHTML=effectiveG.flatMap(g=>g.m).map(m=>`<i data-mod="${m}" title="${m}: ${mh(m)}%" style="height:${Math.max(mh(m),6)}%"></i>`).join('')}
+function refresh(){effectiveG.forEach(g=>g.h=Math.round(g.m.reduce((s,m)=>s+mh(m),0)/g.m.length));upd();detail();if(cur)rows();ins();am();drawRadarNodes();drawGlobe();const all=effectiveG.flatMap(g=>g.m),rs=all.flatMap(m=>ST[m]),n=rs.length||1,c=[0,0,0,0];rs.forEach(x=>c[x.s]++);wl=1-c[2]/n;$('#eq').innerHTML=effectiveG.flatMap(g=>g.m).map(m=>`<i data-mod="${m}" title="${m}: ${mh(m)}%" style="height:${Math.max(mh(m),6)}%"></i>`).join('')}
 function bulk(){const b=$('#bb'),v=+$('#bs').value,n=shown.length;if(!n)return;
   if(!bc){b.textContent='Confirm: set '+n+' to '+sl(cur)[v];bc=setTimeout(()=>{bc=0;b.textContent='Apply to shown'},5000);return}
   clearTimeout(bc);bc=0;shown.forEach(i=>ST[cur][i].s=v);save();addLog('info',cur+': '+n+' records set to '+sl(cur)[v]);b.textContent='Apply to shown';refresh()}
-function close(){$('#mw').hidden=true;cur=null;am()}
+function close(){$('#mw').hidden=true;cur=null;am();drawRadarNodes();drawGlobe()}
 function showCsv(t,title){cur=null;$('#mw').hidden=false;$('#mw').innerHTML=`<div class="row"><h2>${esc(title)}</h2><button class="b" id="mc" type="button">Close</button></div><p class="mute">Copy this CSV into a spreadsheet. <span id="cm"></span></p><textarea id="cv" readonly aria-label="CSV export"></textarea>`;const a=$('#cv');a.value=t;a.focus();a.select();try{navigator.clipboard.writeText(t).then(()=>$('#cm').textContent='Copied to clipboard.',()=>{})}catch(e){}}
 function open(m){cur=m;q='';fl='all';lim=100;const h=hd(m),g=effectiveG.find(g=>g.m.includes(m));$('#mw').hidden=false;
   $('#mw').innerHTML=`<div class="row"><div><h2>${m}</h2><span class="mute">${g.n}</span></div><div class="acts"><button class="b" id="mx" type="button">Export CSV</button><button class="b" id="mc" type="button">Close</button></div></div>${NOTE[m]?`<p class="mute" style="margin:10px 0 0">${NOTE[m]}</p>`:''}<div class="mk" id="mk"></div><div class="tools"><input id="mq" placeholder="Search records" aria-label="Search records"><select id="mf" aria-label="Filter by status"><option value="all">All statuses</option>${sl(m).map((s,i)=>`<option value="${i}">${s}</option>`).join('')}</select><select id="bs" aria-label="Status to apply to shown records">${sl(m).map((s,i)=>`<option value="${i}">${s}</option>`).join('')}</select><button class="b" id="bb" type="button">Apply to shown</button></div><div class="tw"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}<th>Status</th><th></th></tr></thead><tbody id="tb"></tbody></table></div><form id="af" class="tools">${h.map((x,i)=>`<input name="f${i}" placeholder="${x}" required aria-label="${x}">`).join('')}<button class="b p" type="submit">Add record</button></form>`;
@@ -294,26 +294,25 @@ setInterval(()=>{
 },3000);
 let CC={},gr=0,wl=.5;const gc=$('#glob'),gx=gc.getContext('2d'),MK=[[25,20],[40,100],[-15,170],[-30,-60],[35,-100],[-5,-160]];
 const hcol=h=>h>=85?CC.g:h>=75?CC.p:CC.m;
-function globe(){const W=gc.width,c=W/2,R=c-14;
+// Old function globe removed - drawGlobe handles canvas rendering below
+function drawGlobe(){
+  const gc=$('#glob'),gx=gc.getContext('2d'),W=gc.width,c=W/2,R=c-14;
   const P=(la,lo)=>{const a=la*Math.PI/180,b=(lo+gr)*Math.PI/180;return[c+R*Math.cos(a)*Math.sin(b),c-R*Math.sin(a),Math.cos(a)*Math.cos(b)]};
   const seg=(a,b)=>{gx.globalAlpha=a[2]+b[2]>0?.95:.2;gx.beginPath();gx.moveTo(a[0],a[1]);gx.lineTo(b[0],b[1]);gx.stroke()};
   gx.clearRect(0,0,W,W);gx.lineWidth=1.5;gx.strokeStyle=CC.c;gx.globalAlpha=1;gx.beginPath();gx.arc(c,c,R,0,7);gx.stroke();
   for(const la of[-60,-30,0,30,60]){let p=P(la,0);for(let lo=8;lo<=360;lo+=8){const q=P(la,lo);seg(p,q);p=q}}
   for(let lo=0;lo<360;lo+=30){let p=P(-90,lo);for(let la=-82;la<=90;la+=8){const q=P(la,lo);seg(p,q);p=q}}
   effectiveG.forEach((g,i)=>{const m=MK[i];const p=P(m[0],m[1]);if(p[2]>0){gx.globalAlpha=1;gx.fillStyle=col(g.h);gx.beginPath();gx.arc(p[0],p[1],7,0,7);gx.fill()}});gx.globalAlpha=1}
-function loop(t){const an=!still&&$('#sweepT').checked;if(an)gr=(gr+.3)%360;globe();
+function drawRadarNodes(){
+  const nodes=$('#nodes');
+  if(!nodes||!effectiveG)return;
+  const size=50;
+  const labels=['Admissions','Academics','Campus ops','Finance & HR','Quality & risk','Industry & growth'];
+  nodes.innerHTML=effectiveG.map((g,i)=>`<circle class="node" cx="${Math.cos((i*60-30)*Math.PI/180)*200}" cy="${Math.sin((i*60-30)*Math.PI/180)*200}" r="${size}" fill="${col(g.h)}" stroke="var(--ink)" stroke-width="2"/><text x="${Math.cos((i*60-30)*Math.PI/180)*220}" y="${Math.sin((i*60-30)*Math.PI/180)*220+12}" text-anchor="middle" fill="var(--ink)" font-size="12">${labels[i]}: ${g.h}%</text>`).join('');
+}
+function loop(t){const an=!still&&$('#sweepT').checked;if(an)gr=(gr+.3)%360;drawGlobe();
   const a=6+34*wl,p=[];for(let i=0;i<=120;i++){const e=Math.sin(i/120*Math.PI),w=an?Math.sin(i*.35+t/250)*Math.sin(i*.09+t/700)*.8+(Math.random()-.5)*.6:Math.sin(i*.4)*.6;p.push((i*2.5)+','+(45+w*a*e).toFixed(1))}
   $('#wvl').setAttribute('points',p.join(' '));requestAnimationFrame(loop)}
-// Use role-filtered modules
-const roleModules = {
-  'super_admin': G,
-  'dept_head': G.filter(g => g.s === 'Admissions' || g.s === 'Academics' || g.s === 'Campus ops' || g.s === 'Finance & HR'),
-  'staff': G.filter(g => g.s === 'Campus ops' || g.s === 'Finance & HR'),
-  'student': G.filter(g => g.s === 'Admissions' || g.s === 'Academics')
-};
-const activeModules = roleModules[role] || G.filter(g => g.s === 'Admissions' || g.s === 'Academics');
-const effectiveG = activeModules;
-
 // Render metrics using effective modules count
 function ins(){
   const s=getComputedStyle(document.documentElement),v=k=>s.getPropertyValue(k).trim();CC={c:v('--c'),g:v('--g'),m:v('--r'),p:v('--a')};
@@ -331,7 +330,7 @@ function ins(){
   let t='';for(let i=0;i<=20;i++)t+=`<path d="M${5+i*10} ${i%5?8:2}V12" stroke="var(--c)"/>`;
   $('#rl').innerHTML=t+`<path d="M${5+ov*2} 14l-5 9h10z" fill="var(--m)"/>`}
 requestAnimationFrame(loop);
-load();clock();refresh();addLog('info','Command HUD ready. 58 modules loaded');
+load();clock();refresh();drawRadarNodes();drawGlobe();addLog('info','Command HUD ready. 58 modules loaded');
 </script>
 </body>
 </html>
