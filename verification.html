@@ -429,6 +429,13 @@ html, body {
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+// Preserve role across pages
+const role = localStorage.getItem('eduverse-demo-role') || sessionStorage.getItem('eduverse-demo-role');
+if (role) {
+  sessionStorage.setItem('eduverse-demo-role', role);
+}
+
+// OTP inputs
 const inputs = Array.from(document.querySelectorAll('.otp-box'));
 const verifyBtn = document.getElementById('verifyBtn');
 
@@ -450,6 +457,9 @@ inputs.forEach((input, index) => {
 document.getElementById('otpForm').addEventListener('submit', (e) => {
   e.preventDefault();
   verifyBtn.innerHTML = `<span>Authorizing HUD Node...</span>`;
+  // Ensure role persists to command center
+  const role = localStorage.getItem('eduverse-demo-role') || sessionStorage.getItem('eduverse-demo-role');
+  if (role) sessionStorage.setItem('eduverse-demo-role', role);
   setTimeout(() => window.location.href = 'command-center.html', 800);
 });
 

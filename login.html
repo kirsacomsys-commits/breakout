@@ -660,6 +660,19 @@ html, body {
 
     <form id="authForm" novalidate>
       <div class="input-group">
+        <label class="input-label" for="roleInput">Account Role</label>
+        <div class="input-field">
+          <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
+          <select id="roleInput" style="width: 100%; background: rgba(8, 16, 32, 0.9); border: 1px solid rgba(56, 90, 130, 0.35); border-radius: 10px; padding: 14px 16px 14px 44px; color: #ffffff; font-size: 13.5px; outline: none; appearance: none;">
+            <option value="super_admin">Super Admin</option>
+            <option value="dept_head">Department Head</option>
+            <option value="staff">Staff Member</option>
+            <option value="student">Student</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="input-group">
         <label class="input-label" for="emailInput">Email Address</label>
         <div class="input-field">
           <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
@@ -740,11 +753,12 @@ const form = document.getElementById('authForm');
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const email = document.getElementById('emailInput').value || 'sultan@aipect.org';
+  const role = document.getElementById('roleInput').value || 'super_admin';
 
-  // Set super_admin credentials in storage so command center is accessible
-  localStorage.setItem('eduverse-demo-role', 'super_admin');
-  sessionStorage.setItem('eduverse-demo-role', 'super_admin');
-  localStorage.setItem('eduverse-demo-user', JSON.stringify({ email, role: 'super_admin' }));
+  // Set credentials in storage
+  localStorage.setItem('eduverse-demo-role', role);
+  sessionStorage.setItem('eduverse-demo-role', role);
+  localStorage.setItem('eduverse-demo-user', JSON.stringify({ email, role }));
 
   const span = enterBtn.querySelector('span');
   span.textContent = 'Securing Protocol...';

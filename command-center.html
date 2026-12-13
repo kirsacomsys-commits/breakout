@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#040a12;--panel:#0a1222;--ink:#eef6ff;--mute:#93a8c0;--line:rgba(140,165,195,0.18);--c:#4bdde6;--g:#10b981;--a:#f59e0b;--r:#f43f5e;--m:#d97706;--pk:#ffedd5;--dt:#0c2a3d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#040a12;--panel:#0a1222;--ink:#eef6ff;--mute:#93a8c0;--line:rgba(140,165,195,0.18);--c:#4bdde6;--g:#10b981;--a:#f59e0b;--r:#f43f5e;--m:#d97706;--pk:#ffedd5;--dp:#ec4899;--dt:#0c2a3d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html,body{margin:0;min-height:100%}
 body{background:var(--bg);color:var(--ink);font:14px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:hidden}
 h1,h2,h3,h4,h5,h6{font-family:"Space Grotesk",sans-serif;letter-spacing:-0.02em}
@@ -69,11 +69,12 @@ h3{margin:14px 0 8px;font-size:12px;font-weight:500;color:var(--mute)}
 .metric-box{background:color-mix(in srgb,var(--bg) 60%,var(--panel));border:1px solid var(--line);padding:.75rem;border-radius:8px;text-align:center}.metric-box b{display:block;font-size:1.5rem;color:var(--c)}.metric-box span{font-size:12px;color:var(--mute)}
 .mods{grid-area:mods}.modules-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.75rem;max-height:450px;overflow-y:auto}
 .module-card{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:start;text-align:left;font:inherit;font-size:13px;color:var(--ink);background:color-mix(in srgb,var(--line) 30%,var(--panel));border:1px solid var(--line);border-radius:8px;padding:.75rem;cursor:pointer;transition:.2s}
-.module-card:hover,.module-card[aria-current="true"]{border-color:var(--a);transform:translateY(-2px)}.module-card .gl{color:var(--a)}.module-card span:nth-child(2){line-height:1.3}.module-card b{font-size:12px}
+.module-card:hover,.module-card[aria-current="true"]{border-color:var(--dp);transform:translateY(-2px)}.module-card .gl{color:var(--dp)}.module-card span:nth-child(2){line-height:1.3}.module-card b{font-size:12px}
 .mbar{grid-column:1/-1;height:4px;background:var(--bg);border-radius:4px;overflow:hidden;margin-top:6px}.mbar u{display:block;height:100%}
 #log{font-family:"IBM Plex Mono",monospace;font-size:.8rem;max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:.4rem;color:var(--mute)}#log li{border:0;padding:0}
 @media (prefers-reduced-motion:reduce){.module-card{transition:none}}
-@keyframes pulse{50%{opacity:.35}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.badge.pulse{animation:pulse 1s ease-in-out infinite}
 @media (max-width:1100px){.hud{grid-template-columns:1fr;grid-template-rows:none;grid-template-areas:"top" "stage" "groups" "detail" "log" "mods" "ins" "tick"}.pills{margin-left:0}.stage{min-height:0}}
 @media (prefers-reduced-motion:reduce){.dot,.tick div{animation:none}.tick div{padding-left:0}}
 .am{max-height:340px;overflow:auto;border:2px solid var(--line);border-radius:8px;padding:4px}
@@ -82,13 +83,12 @@ h3{margin:14px 0 8px;font-size:12px;font-weight:500;color:var(--mute)}
 .am .gl{color:var(--c);width:16px;flex:none;text-align:center}.am span:nth-child(2){flex:1}.am b{font-size:11px}
 </style>
 <script>
-// Super Admin access check - runs before HUD renders
+// Role-based access check
 (function() {
   const role = localStorage.getItem('eduverse-demo-role') || sessionStorage.getItem('eduverse-demo-role');
-  const isSuperAdmin = role === 'super_admin';
+  const validRoles = ['super_admin', 'dept_head', 'staff', 'student'];
 
-  if (!isSuperAdmin) {
-    // Graceful redirect
+  if (!role || !validRoles.includes(role)) {
     window.location.replace('login.html');
   }
 })();
@@ -99,6 +99,7 @@ h3{margin:14px 0 8px;font-size:12px;font-weight:500;color:var(--mute)}
   <header class="panel top">
     <div class="brand">AIPECT<span>Command HUD</span></div>
     <div class="pills"><span class="pill"><i class="dot"></i>Systems nominal</span><span class="pill">Records saved in this browser</span><a class="pill" href="index.html" style="color:var(--c);text-decoration:none">Website ↗</a><label class="tg"><input type="checkbox" id="sweepT" checked>Animation</label></div>
+<div class="pill" style="margin-left:12px;white-space:nowrap;font-size:11px;color:var(--mute);">Role: <span id="roleBadge"></span></div>
     <div class="clock mono" id="clk">--:--:--</div>
   </header>
   <nav class="panel groups" aria-label="Institution areas"><h2>Areas</h2><input id="jm" list="jl" placeholder="Jump to a module" aria-label="Jump to a module"><datalist id="jl"></datalist><div id="gl"></div><button type="button" id="eall">Export all records</button><button type="button" id="rst">Reset sample data</button><h3>Module health</h3><div id="eq" class="eq" aria-hidden="true"></div></nav>
@@ -127,7 +128,45 @@ h3{margin:14px 0 8px;font-size:12px;font-weight:500;color:var(--mute)}
   <footer class="panel tick"><div class="mono">All 58 modules are active. Pick an area, open a module, then add, search, filter or update records. Starting records are sample data, and your changes are saved in this browser only.</div></footer>
 </div>
 <script>
-const G=[
+// Role detection and badge
+const role = localStorage.getItem('eduverse-demo-role') || sessionStorage.getItem('eduverse-demo-role') || 'student';
+const validRoles = ['super_admin', 'dept_head', 'staff', 'student'];
+const roleDisplay = {
+  'super_admin': 'Super Admin',
+  'dept_head': 'Department Head',
+  'staff': 'Staff Member',
+  'student': 'Student'
+};
+
+// Show role-appropriate access
+if (!role || !validRoles.includes(role)) {
+  window.location.replace('login.html');
+}
+
+// Set role badge
+const roleBadgeEl = document.getElementById('roleBadge');
+if (roleBadgeEl) {
+  roleBadgeEl.innerHTML = `<span><i class="dot"></i>${roleDisplay[role]}</span>`;
+}
+
+// Render modules based on role access
+const roleModules = {
+  'super_admin': G,  // All modules
+  'dept_head': G.filter(g => g.s === 'Admissions' || g.s === 'Academics' || g.s === 'Campus ops' || g.s === 'Finance & HR'),
+  'staff': G.filter(g => g.s === 'Campus ops' || g.s === 'Finance & HR'),
+  'student': G.filter(g => g.s === 'Admissions' || g.s === 'Academics')
+};
+const activeModules = roleModules[role] || G;
+
+// Add role indicator to modules header
+const modsSection = document.querySelector('.mods');
+if (modsSection) {
+  const roleTag = document.createElement('div');
+  roleTag.style.cssText = 'font-size:11px;color:var(--mute);margin-bottom:8px;';
+  roleTag.textContent = `Role: ${roleDisplay[role]} — ${activeModules.length} of ${G.length} modules visible`;
+  modsSection.insertBefore(roleTag, modsSection.firstElementChild);
+}
+</script>
 {n:'Admissions & students',s:'Admissions',h:92,kp:[['Applicants in pipeline','1,284',78],['Interviews booked','86',62],['Attendance today','94%',94]],m:['Admissions & students','Interview calendar','Universal student identity','Student attendance']},
 {n:'Academics',s:'Academics',h:88,kp:[['Active courses','42',70],['Assessments due','17',45],['Credentials issued','318',83]],m:['Courses','Academic management','Exams & assessment','Assessment & certification QA','Curriculum review & programme quality','Credentials','Credential operations & verification','Course register','Trade groups','Technology domains','Competency levels','Course types','Skills badges']},
 {n:'Campus operations',s:'Campus ops',h:81,kp:[['Open support tickets','23',38],['Assets in service','412',91],['Library loans','156',64]],m:['Campus management','Institutional setup','Transport management','Library & books','Assets & equipment','Procurement & inventory','Events & activities','Complaints & support','Academies','Mandatory registers']},
@@ -228,23 +267,23 @@ const mh=m=>{const r=ST[m],n=r.length||1;return Math.round(100*(1-.8*r.filter(x=
 function kpis(g){let t=0,o=0,b=0,d=0;g.m.forEach(m=>ST[m].forEach(x=>{t++;if(x.s===3)b++;else if(x.s===2)d++;else o++}));const n=t||1;
   return[['Records',t,100],['Open or in progress',o,o/n*100],['Blocked',b,b/n*100],['Completed',d,d/n*100]].map(k=>`<div class="kpi"><div class="row"><span>${k[0]}</span><span>${k[1]}</span></div><div class="bar"><i style="width:${k[2]}%"></i></div></div>`).join('')}
 const AM=[["◈", "Overview"], ["▤", "Admissions & students"], ["▦", "Interview calendar"], ["▣", "Courses"], ["⌗", "Academic management"], ["◉", "Exams & assessment"], ["▧", "Credentials"], ["⌖", "Campus management"], ["♧", "Partner network"], ["◷", "Student attendance"], ["＄", "Finance & fees"], ["▤", "Library & books"], ["▰", "Transport management"], ["✧", "Events & activities"], ["◎", "Complaints & support"], ["▦", "Assets & equipment"], ["▤", "Procurement & inventory"], ["◈", "Quality assurance & compliance"], ["⬡", "Risk management"], ["▧", "Policies & documents"], ["▤", "Agreements & MoUs"], ["♧", "Employer & industry relations"], ["♙", "Career & recruitment"], ["⌘", "Freelancing & digital work"], ["✧", "Entrepreneurship & incubation"], ["⌬", "Research & innovation"], ["⌘", "Digital platform & AI systems"], ["◈", "Industry research & intelligence"], ["▤", "Curriculum review & programme quality"], ["◉", "Assessment & certification QA"], ["◇", "Credential operations & verification"], ["◎", "Universal student identity"], ["⌘", "Institutional setup"], ["▣", "Department head dashboard"], ["✓", "Staff task workspace"], ["♙", "HR & staff"], ["⌁", "Insights & exports"], ["▦", "Course register"], ["⬡", "Trade groups"], ["✧", "Technology domains"], ["◈", "Competency levels"], ["◇", "Course types"], ["◉", "Skills badges"], ["◇", "Academies"], ["▥", "Mandatory registers"], ["◇", "Departments"], ["◇", "Governance structure"], ["◇", "Implementation roadmap"], ["✎", "Priority documents"], ["◎", "KPIs"], ["◇", "Institutional risk register"], ["✓", "Quality standards"], ["◇", "Internal standards"], ["◇", "Document hierarchy"], ["↗", "Career tracks"], ["❖", "Ecosystem pillars"], ["⌘", "Business pathways"], ["◇", "Priority regions"], ["◇", "Platform systems"]];
-function am(){const o=Math.round(G.reduce((a,x)=>a+x.h,0)/G.length);$('#am').innerHTML=AM.filter(a=>a[1]!=='Overview').map(([g,n])=>{const ov=n==='Overview',h=ov?o:mh(n);return`<button type="button" class="module-card" ${ov?'data-ov="1"':'data-mod="'+n+'"'}${n===cur?' aria-current="true"':''}><span class="gl">${g}</span><span>${n}</span><b class="mono" style="color:${col(h)}">${h}</b><i class="mbar"><u style="width:${h}%;background:${col(h)}"></u></i></button>`}).join('')}
-function refresh(){G.forEach(g=>g.h=Math.round(g.m.reduce((s,m)=>s+mh(m),0)/g.m.length));upd();detail();if(cur)rows();ins();am();$('#eq').innerHTML=G.flatMap(g=>g.m).map(m=>`<i data-mod="${m}" title="${m}: ${mh(m)}%" style="height:${Math.max(mh(m),6)}%"></i>`).join('')}
+function am(){const o=Math.round(effectiveG.reduce((a,x)=>a+x.h,0)/effectiveG.length);$('#am').innerHTML=AM.filter(a=>a[1]!=='Overview').map(([g,n])=>{const ov=n==='Overview',h=ov?o:mh(n);return`<button type="button" class="module-card" ${ov?'data-ov="1"':'data-mod="'+n+'"'}${n===cur?' aria-current="true"':''}><span class="gl">${g}</span><span>${n}</span><b class="mono" style="color:${col(h)}">${h}</b><i class="mbar"><u style="width:${h}%;background:${col(h)}"></u></i></button>`}).join('')}
+function refresh(){effectiveG.forEach(g=>g.h=Math.round(g.m.reduce((s,m)=>s+mh(m),0)/g.m.length));upd();detail();if(cur)rows();ins();am();$('#eq').innerHTML=effectiveG.flatMap(g=>g.m).map(m=>`<i data-mod="${m}" title="${m}: ${mh(m)}%" style="height:${Math.max(mh(m),6)}%"></i>`).join('')}
 function bulk(){const b=$('#bb'),v=+$('#bs').value,n=shown.length;if(!n)return;
   if(!bc){b.textContent='Confirm: set '+n+' to '+sl(cur)[v];bc=setTimeout(()=>{bc=0;b.textContent='Apply to shown'},5000);return}
   clearTimeout(bc);bc=0;shown.forEach(i=>ST[cur][i].s=v);save();addLog('info',cur+': '+n+' records set to '+sl(cur)[v]);b.textContent='Apply to shown';refresh()}
 function close(){$('#mw').hidden=true;cur=null;am()}
 function showCsv(t,title){cur=null;$('#mw').hidden=false;$('#mw').innerHTML=`<div class="row"><h2>${esc(title)}</h2><button class="b" id="mc" type="button">Close</button></div><p class="mute">Copy this CSV into a spreadsheet. <span id="cm"></span></p><textarea id="cv" readonly aria-label="CSV export"></textarea>`;const a=$('#cv');a.value=t;a.focus();a.select();try{navigator.clipboard.writeText(t).then(()=>$('#cm').textContent='Copied to clipboard.',()=>{})}catch(e){}}
-function open(m){cur=m;q='';fl='all';lim=100;const h=hd(m),g=G.find(g=>g.m.includes(m));$('#mw').hidden=false;
+function open(m){cur=m;q='';fl='all';lim=100;const h=hd(m),g=effectiveG.find(g=>g.m.includes(m));$('#mw').hidden=false;
   $('#mw').innerHTML=`<div class="row"><div><h2>${m}</h2><span class="mute">${g.n}</span></div><div class="acts"><button class="b" id="mx" type="button">Export CSV</button><button class="b" id="mc" type="button">Close</button></div></div>${NOTE[m]?`<p class="mute" style="margin:10px 0 0">${NOTE[m]}</p>`:''}<div class="mk" id="mk"></div><div class="tools"><input id="mq" placeholder="Search records" aria-label="Search records"><select id="mf" aria-label="Filter by status"><option value="all">All statuses</option>${sl(m).map((s,i)=>`<option value="${i}">${s}</option>`).join('')}</select><select id="bs" aria-label="Status to apply to shown records">${sl(m).map((s,i)=>`<option value="${i}">${s}</option>`).join('')}</select><button class="b" id="bb" type="button">Apply to shown</button></div><div class="tw"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}<th>Status</th><th></th></tr></thead><tbody id="tb"></tbody></table></div><form id="af" class="tools">${h.map((x,i)=>`<input name="f${i}" placeholder="${x}" required aria-label="${x}">`).join('')}<button class="b p" type="submit">Add record</button></form>`;
   rows();am();$('#mc').focus()}
-function rows(){const r=ST[cur],c=[0,0,0,0];r.forEach(x=>c[x.s]++);
+function rows(){const r=ST[cur],c=[0,0,0,0];r.forEach(x=>c[x.s]++);// Use filtered module data for role-based visibility
   $('#mk').innerHTML=[['Records',r.length],[sl(cur)[0],c[0]],[sl(cur)[1],c[1]],[sl(cur)[2],c[2]],[sl(cur)[3],c[3]],['Health',mh(cur)+'%']].map(k=>`<div class="kt"><b class="mono">${k[1]}</b><span>${k[0]}</span></div>`).join('');
   const L=r.map((x,i)=>[x,i]).filter(([x])=>(fl==='all'||x.s===+fl)&&x.v.join(' ').toLowerCase().includes(q));
   shown=L.map(l=>l[1]);$('#tb').innerHTML=L.length?L.slice(0,lim).map(([x,i])=>`<tr>${x.v.map(v=>`<td dir="auto">${esc(v)}</td>`).join('')}<td><select data-r="${i}" aria-label="Status">${sl(cur).map((s,j)=>`<option value="${j}"${j===x.s?' selected':''}>${s}</option>`).join('')}</select></td><td><button class="b" data-d="${i}" type="button" aria-label="Delete record">×</button></td></tr>`).join('')+(L.length>lim?`<tr><td colspan="9"><button class="b" data-more="1" type="button">Show more (${L.length-lim} left)</button></td></tr>`:''):`<tr><td colspan="5" class="mute">No records match. Clear the search or add a record below.</td></tr>`}
 $('#jl').innerHTML=Object.keys(SP).map(m=>`<option value="${m}">`).join('');
 $('#jm').addEventListener('change',e=>{if(SP[e.target.value]){open(e.target.value);e.target.value=''}});
-$('#eall').addEventListener('click',()=>showCsv(csv(['Area','Module','Field 1','Field 2','Field 3','Field 4','Status'],G.flatMap(g=>g.m.flatMap(m=>ST[m].map(x=>{const r=[g.n,m,...x.v];while(r.length<6)r.push('');return r.concat(sl(m)[x.s])})))),'All records'));
+$('#eall').addEventListener('click',()=>showCsv(csv(['Area','Module','Field 1','Field 2','Field 3','Field 4','Status'],effectiveG.flatMap(g=>g.m.flatMap(m=>ST[m].map(x=>{const r=[g.n,m,...x.v];while(r.length<6)r.push('');return r.concat(sl(m)[x.s])})))),'All records'));
 $('#rst').addEventListener('click',e=>{const b=e.target;if(!rc){b.textContent='Click again to confirm reset';rc=setTimeout(()=>{rc=0;b.textContent='Reset sample data'},4000)}else{clearTimeout(rc);rc=0;b.textContent='Reset sample data';seed();save();close();addLog('warn','Sample data reset');refresh()}});
 document.addEventListener('click',e=>{const c=e.target.closest('[data-mod]');if(c)open(c.dataset.mod);if(e.target.closest('[data-ov]')){close();$('#radar').scrollIntoView({behavior:still?'auto':'smooth',block:'center'})}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#mw').hidden)close()});
@@ -261,6 +300,23 @@ function clock(){$('#clk').textContent=new Date().toLocaleString([], {weekday:'s
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 (function spin(){if(!still&&$('#sweepT').checked){ang=(ang+.35)%360;$('#sw').setAttribute('transform','rotate('+ang+')')}requestAnimationFrame(spin)})();
 setInterval(clock,1000);
+
+// Live event simulation
+let eventTick=0;
+setInterval(()=>{
+  eventTick++;
+  const now=new Date();
+  const evts=['Admissions update','Attendance marked','Assignment submitted','Risk flagged','Compliance checked','Resource allocated'];
+  const evt=evts[eventTick%evts.length];
+  const area=['Admissions','Academics','Campus ops','Finance & HR','Quality & risk','Industry & growth'][eventTick%6];
+  addLog('info',`${area}: ${evt}`);
+  // Pulse the affected module
+  const mods=$('#am').querySelectorAll('.module-card');
+  if(mods.length>0){
+    const idx=(eventTick%mods.length);
+    if(mods[idx]){mods[idx].style.animation='pulse 0.5s';setTimeout(()=>mods[idx].style.animation='',400)}
+  }
+},3000);
 let CC={},gr=0,wl=.5;const gc=$('#glob'),gx=gc.getContext('2d'),MK=[[25,20],[40,100],[-15,170],[-30,-60],[35,-100],[-5,-160]];
 const hcol=h=>h>=85?CC.g:h>=75?CC.p:CC.m;
 function globe(){const W=gc.width,c=W/2,R=c-14;
@@ -273,9 +329,13 @@ function globe(){const W=gc.width,c=W/2,R=c-14;
 function loop(t){const an=!still&&$('#sweepT').checked;if(an)gr=(gr+.3)%360;globe();
   const a=6+34*wl,p=[];for(let i=0;i<=120;i++){const e=Math.sin(i/120*Math.PI),w=an?Math.sin(i*.35+t/250)*Math.sin(i*.09+t/700)*.8+(Math.random()-.5)*.6:Math.sin(i*.4)*.6;p.push((i*2.5)+','+(45+w*a*e).toFixed(1))}
   $('#wvl').setAttribute('points',p.join(' '));requestAnimationFrame(loop)}
+// Use role-filtered modules - keep reference to original G for role display
+const effectiveG = role === 'super_admin' ? G : G.filter(g => g.s === 'Admissions' || g.s === 'Academics' || g.s === 'Campus ops' || g.s === 'Finance & HR');
+
+// Render metrics using effective modules count
 function ins(){
   const s=getComputedStyle(document.documentElement),v=k=>s.getPropertyValue(k).trim();CC={c:v('--c'),g:v('--g'),m:v('--r'),p:v('--a')};
-  const all=G.flatMap(g=>g.m),rs=all.flatMap(m=>ST[m]),n=rs.length||1,c=[0,0,0,0];rs.forEach(x=>c[x.s]++);
+  const all=effectiveG.flatMap(g=>g.m),rs=all.flatMap(m=>ST[m]),n=rs.length||1,c=[0,0,0,0];rs.forEach(x=>c[x.s]++);
   const ov=Math.round(G.reduce((a,g)=>a+g.h,0)/G.length),z=(x,l)=>String(x).padStart(l,'0');wl=1-c[2]/n;
   let f='';for(let i=0;i<12;i++){const a0=(181+i*15)*Math.PI/180,a1=(194+i*15)*Math.PI/180,p=(r,a)=>(100+r*Math.cos(a)).toFixed(1)+','+(110+r*Math.sin(a)).toFixed(1);
     f+=`<polygon points="${p(42,a0)} ${p(92,a0)} ${p(92,a1)} ${p(42,a1)}" fill="${i<Math.round(ov*.12)?'var(--c)':'var(--dt)'}"/>`}
