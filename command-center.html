@@ -99,7 +99,6 @@ h3{margin:14px 0 8px;font-size:12px;font-weight:500;color:var(--mute)}
   <header class="panel top">
     <div class="brand">AIPECT<span>Command HUD</span></div>
     <div class="pills"><span class="pill"><i class="dot"></i>Systems nominal</span><span class="pill">Records saved in this browser</span><a class="pill" href="index.html" style="color:var(--c);text-decoration:none">Website ↗</a><label class="tg"><input type="checkbox" id="sweepT" checked>Animation</label></div>
-<div class="pill" style="margin-left:12px;white-space:nowrap;font-size:11px;color:var(--mute);">Role: <span id="roleBadge"></span></div>
     <div class="clock mono" id="clk">--:--:--</div>
   </header>
   <nav class="panel groups" aria-label="Institution areas"><h2>Areas</h2><input id="jm" list="jl" placeholder="Jump to a module" aria-label="Jump to a module"><datalist id="jl"></datalist><div id="gl"></div><button type="button" id="eall">Export all records</button><button type="button" id="rst">Reset sample data</button><h3>Module health</h3><div id="eq" class="eq" aria-hidden="true"></div></nav>
@@ -143,7 +142,15 @@ if (!role || !validRoles.includes(role)) {
   window.location.replace('login.html');
 }
 
-// Set role badge
+  const roleBadge = document.createElement('div');
+  roleBadge.className = 'pill';
+  roleBadge.innerHTML = `<span><i class="dot"></i>${roleDisplay[role]}</span>`;
+  // Insert after the clock
+  const clock = top.querySelector('.clock');
+  if (clock) clock.parentNode.insertBefore(roleBadge, clock.nextSibling);
+}
+
+// Ensure role display if element exists
 const roleBadgeEl = document.getElementById('roleBadge');
 if (roleBadgeEl) {
   roleBadgeEl.innerHTML = `<span><i class="dot"></i>${roleDisplay[role]}</span>`;
