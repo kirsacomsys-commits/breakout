@@ -157,7 +157,7 @@ const G=[
 	  $('#hx').innerHTML=G.map((g,i)=>{const[x,y]=hc[i],pt=[0,1,2,3,4,5].map(k=>{const a=(30+60*k)*Math.PI/180;return(x+28*Math.cos(a)).toFixed(1)+','+(y+28*Math.sin(a)).toFixed(1)}).join(' ');
 	    return`<g class="hxg" data-i="${i}"><title>${g.n}: ${g.h}%</title><polygon points="${pt}" fill="${col(g.h)}" fill-opacity=".28" stroke="${col(g.h)}" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" fill="var(--ink)" class="mono">${g.h}</text></g>`}).join('');
 	  $('#rd').textContent=`REC ${z(n,4)}  OPEN ${z(c[0],4)}\nPRG ${z(c[1],4)}  DONE ${z(c[2],4)}\nBLK ${z(c[3],4)}  MOD ${z(all.length,4)}`;
-	  $('#m1').textContent=n;$('#m2').textContent=c[2];$('#m3').textContent=c[3];$('#hbf').style.width=Math.round(c[2]/n*100)+'%';$('#hbt').textContent='Records completed: '+Math.round(c[2]/n*100)+'%';
+	  updateDashboard();$('#hbt').textContent='Records completed: '+Math.round(c[2]/n*100)+'%';
 	  let t='';for(let i=0;i<=20;i++)t+=`<path d="M${5+i*10} ${i%5?8:2}V12" stroke="var(--c)"/>`;
 	  $('#rl').innerHTML=t+`<path d="M${5+ov*2} 14l-5 9h10z" fill="var(--m)"/>`}
 	requestAnimationFrame(loop);
