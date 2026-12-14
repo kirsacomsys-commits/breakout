@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AIPECT|Command Center</title>
+<meta name="claude:search" content="A sci-fi heads-up display dashboard for AIPECT International. A rotating radar shows six institution areas (admissions, academics, campus operations, finance and people, quality and risk, industry and growth) with live health scores, KPI bars and an event log. Dark cockpit look with cyan lines, like a mission control or game HUD. Adds Three.js rendered area images, a live 3D hologram, PNG area icons, a dispatch-alert form and voice commands. Uses sample figures.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="AIPECT HUD.css">
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*:before,*:after{box-sizing:inherit}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:hidden}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+h2{margin:0 0 10px;font-size:15px;font-weight:600;letter-spacing:.02em}
+.mute{color:var(--mute)}
+.hud{min-height:100vh;display:grid;gap:12px;padding:12px;grid-template-columns:280px minmax(0,1fr) 320px;grid-template-rows:auto 1fr auto auto auto auto;grid-template-areas:"top top top" "groups stage detail" "groups stage log" "mods mods mods" "ins ins ins" "tick tick tick";background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--c) 10%,transparent),transparent 58%)}
+.panel{position:relative;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 90%,transparent);padding:14px;min-width:0}
+.panel:before,.panel:after{content:"";position:absolute;width:11px;height:11px;border:2px solid var(--c)}
+.panel:before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+.panel:after{right:-1px;bottom:-1px;border-left:0;border-top:0}
+.top{grid-area:top;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 14px}
+.brand{font-size:17px;font-weight:700;letter-spacing:.12em}.brand span{color:var(--c);font-weight:500;letter-spacing:.04em;margin-left:8px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.pill{border:1px solid var(--line);padding:3px 10px;font-size:12px;color:var(--mute);display:inline-flex;align-items:center;gap:7px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 9px var(--g);animation:pulse 1.8s ease-in-out infinite}
+.clock{font-size:13px;color:var(--c);text-align:right}
+.groups{grid-area:groups}
+.groups button{display:block;width:100%;text-align:left;background:transparent;color:var(--ink);border:1px solid var(--line);padding:10px 12px;margin-bottom:8px;font:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+.groups button:hover{border-color:var(--c)}
+.groups button[aria-pressed="true"]{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
+.groups button:focus-visible,.nd:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.row{display:flex;justify-content:space-between;gap:8px}
+.bar{height:4px;background:var(--line);margin-top:7px}.bar i{display:block;height:100%;background:var(--c);transition:width .6s}
+.stage{grid-area:stage;display:grid;place-items:center;min-height:360px}
+#radar{width:min(100%,660px);max-height:calc(100vh - 230px);height:auto}
+.nd{cursor:pointer}.nd text{pointer-events:none}
+.detail{grid-area:detail}.log{grid-area:log}
+.gauge{display:flex;align-items:center;gap:14px;margin-bottom:14px}.gauge p{margin:0}
+.kpi{margin-bottom:11px}.kpi .row span:last-child{font-family:"IBM Plex Mono",monospace;color:var(--c)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{border:1px solid var(--line);padding:2px 8px;font-size:12px;color:var(--mute)}
+h3{margin:14px 0 8px;font-size:12px;font-weight:500;color:var(--mute)}
+#log{list-style:none;margin:0;padding:0;font-size:12px;max-height:200px;overflow:hidden}
+#log li{display:flex;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line)}
+#log time{color:var(--mute);font-family:"IBM Plex Mono",monospace;flex:none}
+.ok{color:var(--g)}.warn{color:var(--a)}.bad{color:var(--r)}.info{color:var(--c)}
+.tick{grid-area:tick;padding:8px 14px;overflow:hidden;white-space:nowrap;font-size:12px;color:var(--mute)}
+.tick div{display:inline-block;padding-left:100%;animation:tk 40s linear infinite}
+@keyframes tk{to{transform:translateX(-100%)}}
+#mw{position:fixed;inset:12px;z-index:20;overflow:auto;background:var(--panel);display:block}#mw[hidden]{display:none}
+.b{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--line);padding:6px 12px;cursor:pointer}.b:hover,.b:focus-visible{border-color:var(--c)}.b.p{background:var(--c);color:var(--bg);border-color:var(--c)}
+.acts{display:flex;gap:8px}.mk{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin:14px 0}
+.kt{border:1px solid var(--line);padding:8px 10px}.kt b{display:block;font-size:20px;color:var(--c)}.kt span{font-size:12px;color:var(--mute)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+#mw input,#mw select,#mw textarea,.groups input{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--line);padding:7px 9px;min-width:0}
+#mw input{flex:1 1 140px}#mw textarea{width:100%;min-height:55vh;margin-top:12px}.groups input{width:100%;margin-bottom:10px}
+#mw input:focus-visible,#mw select:focus-visible,#mw textarea:focus-visible,.groups input:focus-visible{outline:2px solid var(--c);outline-offset:1px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th{text-align:left;color:var(--mute);font-weight:500;padding:8px;border-bottom:1px solid var(--line)}td{padding:8px;border-bottom:1px dashed var(--line)}
+.chip{font:inherit;font-size:12px;color:var(--ink);background:transparent;border:1px solid var(--line);padding:3px 9px;cursor:pointer}.chip:hover,.chip:focus-visible{border-color:var(--c)}
+/* reference skin: magenta and teal, rounded frames, segmented meters */
+.panel{border:2px solid var(--line);border-radius:14px}
+.panel:before,.panel:after{top:auto;left:auto;right:auto;bottom:-7px;width:12px;height:12px;border:2px solid var(--line);border-radius:50%;background:var(--bg)}
+.panel:before{left:18px}.panel:after{right:18px}
+.brand{color:var(--m)}.brand span{color:var(--c)}h2{color:var(--pk)}
+.groups button{border:2px solid var(--line);border-radius:10px}
+.groups button[aria-pressed="true"]{border-color:var(--m);background:color-mix(in srgb,var(--m) 16%,transparent)}
+.pill{border-radius:99px;border:2px solid var(--line)}
+.bar{height:12px;margin-top:7px;background:repeating-linear-gradient(90deg,var(--dt) 0 6px,transparent 6px 8px)}
+.bar i{background:linear-gradient(90deg,var(--m),var(--pk) 70%,var(--c));-webkit-mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 8px);mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 8px)}
+.kt{border:2px solid var(--line);border-radius:8px;background:repeating-linear-gradient(135deg,var(--dt) 0 6px,transparent 6px 12px)}.kt b{color:var(--pk)}
+.b{border:2px solid var(--line);border-radius:99px}.b.p{background:var(--m);border-color:var(--m);color:#fff}
+.chip{border:2px solid var(--line);border-radius:99px}
+#mw input,#mw select,#mw textarea,.groups input{border:2px solid var(--line);border-radius:8px}
+.ok{color:var(--g)}.info{color:var(--c)}.warn{color:var(--a)}.bad{color:var(--r)}
+.eq{display:flex;align-items:flex-end;gap:2px;height:84px;border:2px solid var(--line);border-radius:8px;padding:6px}
+.eq i{flex:1;cursor:pointer;background:linear-gradient(0deg,var(--m),var(--pk) 65%,var(--c));-webkit-mask:repeating-linear-gradient(0deg,#000 0 4px,transparent 4px 6px);mask:repeating-linear-gradient(0deg,#000 0 4px,transparent 4px 6px)}
+.tg{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);cursor:pointer}
+.tg input{-webkit-appearance:none;appearance:none;width:44px;height:24px;margin:0;border-radius:99px;border:2px solid var(--line);background:var(--dt);position:relative;cursor:pointer}
+.tg input:before{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--mute);transition:transform .2s,background .2s}
+.tg input:checked:before{transform:translateX(20px);background:var(--c)}
+.tg input:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.ins{grid-area:ins;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px;align-items:start}
+.ins h3{margin:0 0 6px;color:var(--pk)}.ins svg{width:100%;height:auto;max-height:150px;display:block}.sm{font-size:11px;margin-top:4px}
+#glob{width:150px;height:150px;display:block;margin:0 auto}#wv{max-height:100px}
+#rd{margin:0 0 10px;font-size:12px;line-height:1.6;color:var(--pk);border:2px solid var(--line);border-radius:6px;padding:8px;white-space:pre}
+.hxg{cursor:pointer}.hxg:hover polygon{fill-opacity:.55}
+.hb{position:relative;height:18px;border:2px solid var(--line);background:repeating-linear-gradient(135deg,var(--dt) 0 8px,transparent 8px 16px)}.hb i{position:absolute;inset:0 auto 0 0;background:var(--c)}
+.chv{color:var(--pk);letter-spacing:.25em;font-size:13px;margin-top:6px}
+@media (prefers-reduced-motion:reduce){#wv{opacity:.9}}
+/* supplied stylesheet: panels, metrics, module cards, event log */
+.panel{border:1px solid var(--line);border-radius:10px;padding:1.25rem}.panel:before,.panel:after{display:none}
+.top{padding:1rem 1.5rem}.detail,.log,.groups,.mods{display:flex;flex-direction:column;gap:1rem}
+.panel h2{font-size:.85rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--c);border-bottom:1px solid var(--line);padding-bottom:.5rem;margin:0}
+#mw h2{font-size:1.25rem;text-transform:none;letter-spacing:0;border:0;padding:0;color:var(--ink)}
+#mw input,#mw select,#mw textarea,.groups input{border-color:#3a4f78}
+.metrics-row{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem}
+.metric-box{background:color-mix(in srgb,var(--bg) 60%,var(--panel));border:1px solid var(--line);padding:.75rem;border-radius:8px;text-align:center}.metric-box b{display:block;font-size:1.5rem;color:var(--c)}.metric-box span{font-size:12px;color:var(--mute)}
+.mods{grid-area:mods}.modules-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.75rem;max-height:450px;overflow-y:auto}
+.module-card{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:start;text-align:left;font:inherit;font-size:13px;color:var(--ink);background:color-mix(in srgb,var(--line) 30%,var(--panel));border:1px solid var(--line);border-radius:8px;padding:.75rem;cursor:pointer;transition:.2s}
+.module-card:hover,.module-card[aria-current="true"]{border-color:var(--c);transform:translateY(-2px)}.module-card .gl{color:var(--c)}.module-card span:nth-child(2){line-height:1.3}.module-card b{font-size:12px}
+.mbar{grid-column:1/-1;height:4px;background:var(--bg);border-radius:4px;overflow:hidden;margin-top:6px}.mbar u{display:block;height:100%}
+#log{font-family:"IBM Plex Mono",monospace;font-size:.8rem;max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:.4rem;color:var(--mute)}#log li{border:0;padding:0}
+@media (prefers-reduced-motion:reduce){.module-card{transition:none}}
+@keyframes pulse{50%{opacity:.35}}
+@media (max-width:1100px){.hud{grid-template-columns:1fr;grid-template-rows:none;grid-template-areas:"top" "stage" "groups" "detail" "log" "mods" "ins" "tick"}.pills{margin-left:0}.stage{min-height:0}}
+@media (prefers-reduced-motion:reduce){.dot,.tick div{animation:none}.tick div{padding-left:0}}
+.am{max-height:340px;overflow:auto;border:2px solid var(--line);border-radius:8px;padding:4px}
+.groups .am button{display:flex;align-items:center;gap:8px;width:100%;border:0;border-radius:6px;margin:0;padding:6px 8px;font-size:13px;line-height:1.3}
+.groups .am button:hover,.groups .am button[aria-current="true"]{background:color-mix(in srgb,var(--m) 16%,transparent)}
+.am .gl{color:var(--c);width:16px;flex:none;text-align:center}.am span:nth-child(2){flex:1}.am b{font-size:11px}
+.ai{width:34px;height:34px;border-radius:9px;flex:none}.groups button{display:grid!important;grid-template-columns:34px 1fr;gap:0 10px;align-items:center}.groups button>.ai{grid-row:1/3}.groups button>:not(.ai){grid-column:2}
+.lg{width:26px;height:26px;border-radius:7px;vertical-align:middle;margin-right:8px}
+#cmd{display:grid;gap:8px;margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}#cmd h3{margin:0;font-size:13px}#cmd .r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#cmd select,#cmd input{background:transparent;color:var(--ink);border:1px solid var(--line);padding:8px;font:inherit;min-width:0;width:100%}#cmd option{background:var(--panel)}
+#cmd button,.vbtn{background:transparent;color:var(--c);border:1px solid var(--c);padding:8px 12px;font:inherit;cursor:pointer}.vbtn{padding:3px 10px;font-size:12px}.vbtn[aria-pressed=true]{background:var(--c);color:var(--bg)}
+#holo{display:block;width:100%;max-width:300px;aspect-ratio:1;margin:auto}h2,h3,.brand{font-family:"Space Grotesk",system-ui,sans-serif}.panel{border-radius:14px;background:rgba(7,20,35,.82)}.panel:before,.panel:after{display:none}.pill{border-radius:20px}.groups button,#cmd select,#cmd input,#cmd button{border-radius:10px}.chips span{border-radius:20px}.rd{position:relative;overflow:hidden;width:100%;max-width:320px;aspect-ratio:1;margin:auto}.rd img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.rd button{position:absolute;width:19%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:transparent;border:2px solid transparent;cursor:pointer;padding:0}.rd button:hover,.rd button[aria-pressed=true]{border-color:var(--c);background:rgba(82,229,238,.16)}.rd button:focus-visible{outline:2px solid var(--c);outline-offset:2px}.brand span{background:linear-gradient(90deg,var(--c),var(--p),var(--o));-webkit-background-clip:text;background-clip:text;color:transparent}.clock{color:var(--o)}.pill:nth-child(3n+2){border-color:rgba(255,95,162,.45)}.pill:nth-child(3n){border-color:rgba(255,159,67,.45)}.hud{background:radial-gradient(520px 380px at 4% 96%,rgba(255,95,162,.12),transparent 70%),radial-gradient(560px 400px at 98% 4%,rgba(255,159,67,.10),transparent 70%),radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--c) 10%,transparent),transparent 58%)}</style>
+</head>
+<body>
+<div class="hud">
+  <header class="panel top">
+    <div class="brand">AIPECT<span>Command HUD</span></div>
+    <div class="pills"><span class="pill"><i class="dot"></i>Systems nominal</span><span class="pill">Records saved in this browser</span><a class="pill" href="https://claude.ai/artifact/LnSgkv4nzYDzYG9Uh4AysK" target="_blank" rel="noopener" style="color:var(--c);text-decoration:none">Website ↗</a><label class="tg"><input type="checkbox" id="sweepT" checked>Animation</label></div>
+    <div class="clock mono" id="clk">--:--:--</div>
+  </header>
+  <nav class="panel groups" aria-label="Institution areas"><h2>Areas</h2><input id="jm" list="jl" placeholder="Jump to a module" aria-label="Jump to a module"><datalist id="jl"></datalist><div id="gl"></div><button type="button" id="eall">Export all records</button><button type="button" id="rst">Reset sample data</button><h3>Module health</h3><div id="eq" class="eq" aria-hidden="true"></div></nav>
+  <main class="stage">
+    <svg id="radar" viewBox="-320 -320 640 640" role="group" aria-label="Radar of six institution areas">
+      <g fill="none"><circle r="110" stroke="var(--c)" stroke-width="10" stroke-dasharray="3 5" opacity=".45"/><circle r="90" stroke="var(--line)" stroke-width="2"/><circle r="170" stroke="var(--line)" stroke-dasharray="2 7"/><circle r="250" stroke="var(--c)" stroke-width="2"/><circle r="272" stroke="var(--m)" stroke-width="14" stroke-dasharray="11 5" opacity=".85"/><circle r="296" stroke="var(--c)" stroke-width="3" stroke-dasharray="40 8 4 8"/></g><path d="M0-318L8-296H-8ZM0 318L8 296H-8ZM-318 0L-296 8V-8ZM318 0L296 8V-8Z" fill="var(--c)"/>
+      <g id="sw"><path d="M0 0L250 0A250 250 0 0 0 191.5-160.7Z" fill="var(--m)" fill-opacity=".2"/><path d="M0 0H250" stroke="var(--m)" stroke-width="2"/></g>
+      <g id="nodes"></g>
+      <circle r="62" fill="var(--panel)" stroke="var(--m)" stroke-width="3"/><circle r="53" fill="none" stroke="var(--c)" stroke-width="2" stroke-dasharray="2 5"/>
+      <text id="ov" y="8" text-anchor="middle" fill="var(--ink)" font-size="36" font-family="IBM Plex Mono,monospace">0</text>
+      <text y="30" text-anchor="middle" fill="var(--mute)" font-size="12">overall health</text>
+    </svg>
+  </main>
+  <section class="panel detail" id="detail"></section>
+  <section class="panel log"><h2>Event log</h2><ol id="log"></ol></section>
+  <section class="panel" id="mw" role="dialog" aria-modal="true" aria-label="Module workspace" hidden></section>
+  <section class="panel mods" aria-label="Modules"><h2>58 modules</h2><div class="metrics-row"><div class="metric-box"><b class="mono" id="m1">0</b><span>Records</span></div><div class="metric-box"><b class="mono" id="m2">0</b><span>Completed</span></div><div class="metric-box"><b class="mono" id="m3">0</b><span>Blocked</span></div></div><div id="am" class="modules-grid"></div></section>
+  <section class="panel ins" aria-label="Instruments">
+    <div><h3>Network globe</h3><canvas id="glob" width="300" height="300" role="img" aria-label="Rotating globe with one marker per area, coloured by health"></canvas></div>
+    <div><h3>Workload pulse</h3><svg id="wv" viewBox="0 0 300 90" preserveAspectRatio="none" role="img" aria-label="Waveform whose height follows unfinished records"><path d="M0 45H300" stroke="var(--line)" stroke-dasharray="2 5"/><polyline id="wvl" fill="none" stroke="var(--c)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="mute sm">Height follows records not yet done</div></div>
+    <div><h3>Overall health</h3><svg id="fan" viewBox="0 0 200 120" role="img" aria-label="Fan gauge of overall health"></svg></div>
+    <div><h3>Gap to 85% target</h3><svg id="dv" viewBox="0 0 240 120" role="img" aria-label="Bars showing each area above or below the 85 percent target"></svg></div>
+    <div><h3>Area map</h3><svg id="hx" viewBox="0 0 200 156" aria-label="Honeycomb of the six areas, select one to inspect"></svg></div>
+    <div><h3>Readout</h3><pre id="rd" class="mono"></pre><div class="hb"><i id="hbf"></i></div><div class="mute sm" id="hbt"></div><svg id="rl" viewBox="0 0 210 26" aria-hidden="true"></svg><div class="chv mono" aria-hidden="true">&lt;&lt;&lt;&lt;&lt;</div></div>
+  </section>
+  <footer class="panel tick"><div class="mono">All 58 modules are active. Pick an area, open a module, then add, search, filter or update records. Starting records are sample data, and your changes are saved in this browser only.</div></footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="AIPECT HUD.js"></script>
+</body>
+</html>
