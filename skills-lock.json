@@ -6,6 +6,20 @@
       "skillPath": "tools/video/ai-video-generation/SKILL.md",
       "source": "101-skills/superpowers",
       "sourceType": "github"
+    },
+    "orbital-hud-motion": {
+      "commit": "a2634b588e80265e796aa53f8ab178d75105c2af",
+      "computedHash": "acf5487a836b62be6bfcb1dd4c0bfb89068b9787f5e99546505343e27f398635",
+      "skillPath": "plugin/skills/orbital-hud-motion/SKILL.md",
+      "source": "RobLe3/cc-blender-skill",
+      "sourceType": "github"
+    },
+    "persona-content-creator": {
+      "commit": "8e945eed02a8230af122ec6247cc218d28c1f1ce",
+      "computedHash": "9abc1eb0f433e841f1c25024cadd00224aa99a9daa1a357806452789116c7638",
+      "skillPath": "skills/persona-content-creator/SKILL.md",
+      "source": "googleworkspace/cli",
+      "sourceType": "github"
     }
   },
   "version": 2
