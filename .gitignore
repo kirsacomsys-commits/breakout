@@ -98,8 +98,8 @@ settings.json
 .Trashes
 ehthumbs.db
 Thumbs.db
-.claude/
-.agents
+.claude
+.agentss
 .aider-desk
 .autohand
 .github
