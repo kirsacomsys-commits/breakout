@@ -116,9 +116,19 @@ const G=[
 	$('#mw').addEventListener('submit',e=>{e.preventDefault();const f=e.target;ST[cur].unshift({v:hd(cur).map((_,i)=>f['f'+i].value.trim()),s:0});save();addLog('ok',cur+': record added');f.reset();refresh()});
 	document.addEventListener('click',e=>{const n=e.target.closest('[data-i]');if(n)pick(+n.dataset.i)});
 	document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const n=e.target.closest('.nd');if(n){e.preventDefault();pick(+n.dataset.i)}}});
+	function updateDashboard(){
+  const stats={total:0,completed:0,blocked:0};
+  Object.keys(ST).forEach(m=>{ST[m].forEach(x=>{stats.total++;if(x.s===2)stats.completed++;else if(x.s===3)stats.blocked++})});
+  if($('#m1')) $('#m1').textContent=stats.total;
+  if($('#m2')) $('#m2').textContent=stats.completed;
+  if($('#m3')) $('#m3').textContent=stats.blocked;
+  if($('#hbf')) $('#hbf').style.width=(stats.total?Math.round(stats.completed/stats.total*100):0)+'%';
+}
 	function addLog(t,m){const d=new Date(),li=document.createElement('li');
 	  li.innerHTML=`<time>${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}</time><span class="${t}">${m}</span>`;
-	  const l=$('#log');l.prepend(li);while(l.children.length>7)l.lastChild.remove()}
+	  const l=$('#log');l.prepend(li);while(l.children.length>7)l.lastChild.remove();
+	updateDashboard();
+}
 	function clock(){$('#clk').textContent=new Date().toLocaleString([], {weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}
 	const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 	(function spin(){if(!still&&$('#sweepT').checked){ang=(ang+.35)%360;$('#sw').setAttribute('transform','rotate('+ang+')')}requestAnimationFrame(spin)})();
